@@ -25,10 +25,11 @@ enum : uint8_t {
  * @brief Enumeration of all the function ID used in errors
  */
 typedef enum : uint8_t {
-    kReadRegisters = 1,      ///< readRegisters() function
-    kInitiateReception = 2,  ///< initiateReception() function
-    kWriteRegisters = 3,     ///< writeRegisters() function
-    kCheckErrors = 4,        ///< checkI2CFlags() function
+    kReadRegisters = 1,        ///< readRegisters() function
+    kInitiateReception = 2,    ///< initiateReception() function
+    kWriteRegisters = 3,       ///< writeRegisters() function
+    kCheckErrors = 4,          ///< checkI2CFlags() function
+    kInitiateTransaction = 5,  ///< initiateTransaction() function
 } FunctionCode;
 
 static ErrorCode initiateTransaction(I2C_TypeDef* descriptor, uint8_t slave_address, uint8_t first_register);
@@ -81,16 +82,16 @@ ErrorCode readI2Cregisters(I2C_TypeDef* descriptor, uint8_t slave_address, uint8
 
     //resend the slave address in read mode
     LL_I2C_GenerateStartCondition(descriptor);
-    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_SB(descriptor), descriptor, kI2Ctimeout_ms, kInitiateReception, 3)
+    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_SB(descriptor), descriptor, kReadRegisters, kI2Ctimeout_ms, 3)
     LL_I2C_TransmitData8(descriptor, (uint8_t)(slave_address << 1U) | (uint8_t)kREAD);
-    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_ADDR(descriptor), descriptor, kI2Ctimeout_ms, kInitiateReception, 4)
+    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_ADDR(descriptor), descriptor, kReadRegisters, kI2Ctimeout_ms, 4)
     LL_I2C_ClearFlag_ADDR(descriptor);
 
     //read all bytes except for the last one
     uint8_t current_byte = 0;
     LL_I2C_AcknowledgeNextData(descriptor, LL_I2C_ACK);
     while (nb_bytes - 1U) {
-        EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_RXNE(descriptor), descriptor, kI2Ctimeout_ms, kReadRegisters, 5)
+        EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_RXNE(descriptor), descriptor, kReadRegisters, kI2Ctimeout_ms, 5)
         data[current_byte] = LL_I2C_ReceiveData8(descriptor);
         current_byte++;
         nb_bytes--;
@@ -99,10 +100,10 @@ ErrorCode readI2Cregisters(I2C_TypeDef* descriptor, uint8_t slave_address, uint8
     //read the last byte, with a NACK and a STOP signal
     LL_I2C_AcknowledgeNextData(descriptor, LL_I2C_NACK);
     LL_I2C_GenerateStopCondition(descriptor);
-    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_RXNE(descriptor), descriptor, kI2Ctimeout_ms, kReadRegisters, 6)
+    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_RXNE(descriptor), descriptor, kReadRegisters, kI2Ctimeout_ms, 6)
     data[current_byte] = LL_I2C_ReceiveData8(descriptor);
 
-    EXIT_ON_I2C_ERROR(!LL_I2C_IsActiveFlag_BUSY(descriptor), descriptor, kI2Ctimeout_ms, kReadRegisters, 7)
+    EXIT_ON_I2C_ERROR(!LL_I2C_IsActiveFlag_BUSY(descriptor), descriptor, kReadRegisters, kI2Ctimeout_ms, 7)
     return kSuccessCode;
 }
 
@@ -140,19 +141,19 @@ ErrorCode writeI2CRegisters(I2C_TypeDef* descriptor, uint8_t slave_address, uint
     //send the data bytes all until the one before last
     uint8_t current_byte = 0;
     while (nb_bytes - 1U) {
-        EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_TXE(descriptor), descriptor, kI2Ctimeout_ms, kWriteRegisters, 3)
+        EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_TXE(descriptor), descriptor, kWriteRegisters, kI2Ctimeout_ms, 3)
         LL_I2C_TransmitData8(descriptor, data[current_byte]);
         current_byte++;
         nb_bytes--;
     }
 
     //send the last byte and stop the transmission
-    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_TXE(descriptor), descriptor, kI2Ctimeout_ms, kWriteRegisters, 4)
+    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_TXE(descriptor), descriptor, kWriteRegisters, kI2Ctimeout_ms, 4)
     LL_I2C_TransmitData8(descriptor, data[current_byte]);
-    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_BTF(descriptor), descriptor, kI2Ctimeout_ms, kWriteRegisters, 5)
+    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_BTF(descriptor), descriptor, kWriteRegisters, kI2Ctimeout_ms, 5)
     LL_I2C_GenerateStopCondition(descriptor);
 
-    EXIT_ON_I2C_ERROR(!LL_I2C_IsActiveFlag_BUSY(descriptor), descriptor, kI2Ctimeout_ms, kWriteRegisters, 6)
+    EXIT_ON_I2C_ERROR(!LL_I2C_IsActiveFlag_BUSY(descriptor), descriptor, kWriteRegisters, kI2Ctimeout_ms, 6)
 
     return kSuccessCode;
 }
@@ -178,16 +179,16 @@ static ErrorCode initiateTransaction(I2C_TypeDef* descriptor, uint8_t slave_addr
 
     //send a start signal
     LL_I2C_GenerateStartCondition(descriptor);
-    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_SB(descriptor), descriptor, kI2Ctimeout_ms, kInitiateReception, 1)
+    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_SB(descriptor), descriptor, kInitiateTransaction, kI2Ctimeout_ms, 1)
 
     //send the slave address
     LL_I2C_TransmitData8(descriptor, (uint8_t)(slave_address << 1U) | (uint8_t)kWRITE);
-    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_ADDR(descriptor), descriptor, kI2Ctimeout_ms, kInitiateReception, 2)
+    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_ADDR(descriptor), descriptor, kInitiateTransaction, kI2Ctimeout_ms, 2)
     LL_I2C_AcknowledgeNextData(descriptor, LL_I2C_NACK);
     LL_I2C_ClearFlag_ADDR(descriptor);
 
     //send the register address
-    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_TXE(descriptor), descriptor, kI2Ctimeout_ms, kInitiateReception, 3)
+    EXIT_ON_I2C_ERROR(LL_I2C_IsActiveFlag_TXE(descriptor), descriptor, kInitiateTransaction, kI2Ctimeout_ms, 3)
     LL_I2C_TransmitData8(descriptor, first_register);
 
     return kSuccessCode;

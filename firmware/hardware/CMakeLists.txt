@@ -4,6 +4,7 @@
 
 add_subdirectory(imu)
 add_subdirectory(battery)
+add_subdirectory(eeprom)
 
 #
 # Declare the HAL library
