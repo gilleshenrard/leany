@@ -9,6 +9,7 @@ add_library(tasks STATIC
 	task_gpio.c
 	task_battery.c
 	task_serial.c
+	shared_i2c.c
 )
 target_include_directories(tasks PUBLIC
 	${CMAKE_CURRENT_SOURCE_DIR}

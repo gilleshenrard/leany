@@ -15,7 +15,7 @@
 
 #include "bq25619_registers.h"
 #include "errorstack.h"
-#include "hal_i2c.h"
+#include "shared_i2c.h"
 #include "systick.h"
 
 enum : uint8_t {
@@ -60,7 +60,7 @@ ErrorCode testBQ25619identifier(void) {
     uint8_t valid_tests_remaining = kNbChipIDtests;
     do {
         uint8_t part_number = 0;
-        result = readI2Cregisters(i2c_handle, kDEFAULT_SLAVEADDR, kPART_INFO, &part_number, 1);
+        result = readSharedI2Cregisters(i2c_handle, kDEFAULT_SLAVEADDR, kPART_INFO, &part_number, 1);
 
         const uint8_t pn_valid = ((part_number & (uint8_t)kPN_MASK) == kPN_VALUE);
         if (pn_valid) {
@@ -88,7 +88,7 @@ ErrorCode testBQ25619identifier(void) {
 ErrorCode resetBQ25619(void) {
     //reset the registers to their default value
     uint8_t reset = kREG_RESET;
-    result = writeI2CRegisters(i2c_handle, kDEFAULT_SLAVEADDR, kPART_INFO, &reset, 1);
+    result = writeSharedI2CRegisters(i2c_handle, kDEFAULT_SLAVEADDR, kPART_INFO, &reset, 1);
     EXIT_ON_ERROR(result, kReset, 1)
 
     return kSuccessCode;
@@ -119,13 +119,13 @@ ErrorCode configureBQ25619(void) {
     const uint8_t nb_registers = sizeof(config_values) / 2U;
     for (uint8_t value = 0; value < nb_registers; value++) {
         //set the register
-        result =
-            writeI2CRegisters(i2c_handle, kDEFAULT_SLAVEADDR, config_values[value][0], &config_values[value][1], 1U);
+        result = writeSharedI2CRegisters(i2c_handle, kDEFAULT_SLAVEADDR, config_values[value][0],
+                                         &config_values[value][1], 1U);
         EXIT_ON_ERROR(result, kConfigure, 1)
 
         //re-read the register
         uint8_t register_value = 0;
-        readI2Cregisters(i2c_handle, kDEFAULT_SLAVEADDR, config_values[value][0], &register_value, 1);
+        readSharedI2Cregisters(i2c_handle, kDEFAULT_SLAVEADDR, config_values[value][0], &register_value, 1);
         EXIT_ON_ERROR(result, kConfigure, 2)
 
         //check if the set bits match the settings
@@ -153,7 +153,7 @@ ErrorCode updateBQ25619status(ChargerStatus* new_status, ChargerStatus* changes)
 
     //getting the actual new status requires a second reading
     ChargerStatus previous_status = *new_status;
-    result = readI2Cregisters(i2c_handle, kDEFAULT_SLAVEADDR, kCHG_STATUS0, new_status->bytes, kNB_STATUS_BYTES);
+    result = readSharedI2Cregisters(i2c_handle, kDEFAULT_SLAVEADDR, kCHG_STATUS0, new_status->bytes, kNB_STATUS_BYTES);
     EXIT_ON_ERROR(result, kUpdateStatus, 2)
 
     //compute the changes between the old and new status
@@ -209,11 +209,11 @@ bool BQ25619Error(const ChargerStatus* status) {
  */
 ErrorCode disconnectBattery(void) {
     uint8_t register_value = kDISABLE_BATFET_ON_VBUS;
-    result = writeI2CRegisters(i2c_handle, kDEFAULT_SLAVEADDR, kCHG_CONTROL3, &register_value, 1);
+    result = writeSharedI2CRegisters(i2c_handle, kDEFAULT_SLAVEADDR, kCHG_CONTROL3, &register_value, 1);
     EXIT_ON_ERROR(result, kDisconnectBattery, 1)
 
     register_value = kDISABLE_BATFET;
-    result = writeI2CRegisters(i2c_handle, kDEFAULT_SLAVEADDR, kCHG_CONTROL3, &register_value, 1);
+    result = writeSharedI2CRegisters(i2c_handle, kDEFAULT_SLAVEADDR, kCHG_CONTROL3, &register_value, 1);
     EXIT_ON_ERROR(result, kDisconnectBattery, 2)
 
     return kSuccessCode;

@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 add_subdirectory(imu)
+add_subdirectory(battery)
 
 #
 # Declare the HAL library
@@ -41,19 +42,5 @@ target_compile_options(gpio PRIVATE ${WARNING_FLAGS})
 target_include_directories(gpio PUBLIC gpio)
 target_link_libraries(gpio PRIVATE
 	utils
-	stm32cubemx
-)
-
-#
-# Declare the HAL library
-#
-add_library(BATTERY
-	battery/bq25619.c
-)
-target_compile_options(BATTERY PRIVATE ${WARNING_FLAGS})
-target_include_directories(BATTERY PUBLIC battery)
-target_link_libraries(BATTERY PRIVATE
-	utils
-	hal
 	stm32cubemx
 )
