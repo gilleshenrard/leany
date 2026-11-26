@@ -13,5 +13,6 @@ target_include_directories(eeprom PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(eeprom PRIVATE
 	utils
 	tasks
+	hal
 	stm32cubemx
 )
