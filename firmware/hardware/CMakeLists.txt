@@ -12,7 +12,6 @@ add_subdirectory(eeprom)
 add_library(hal
 	hal/hal_spi.c
 	hal/hal_adc.c
-	hal/hal_i2c.c
 )
 target_compile_options(hal PRIVATE ${WARNING_FLAGS})
 target_include_directories(hal PUBLIC hal)

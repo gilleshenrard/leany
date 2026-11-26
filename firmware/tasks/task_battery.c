@@ -24,8 +24,8 @@
 #include "bq25619_registers.h"
 #include "errorstack.h"
 #include "hal_adc.h"
-#include "hal_i2c.h"
 #include "hardware_events.h"
+#include "shared_i2c.h"
 #include "systick.h"
 #include "task_gpio.h"
 
