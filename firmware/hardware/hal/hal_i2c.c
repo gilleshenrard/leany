@@ -208,38 +208,26 @@ static ErrorCode initiateTransaction(I2C_TypeDef* descriptor, uint8_t slave_addr
  * @retval 4 Timeout
  */
 static ErrorCode checkI2CFlags(I2C_TypeDef* descriptor, uint32_t start_tick, uint32_t timeout_ms) {
-    I2CError error_code = kErrorNone;
-
     if (LL_I2C_IsActiveFlag_AF(descriptor)) {
         LL_I2C_ClearFlag_AF(descriptor);
         LL_I2C_GenerateStopCondition(descriptor);
-        error_code = kErrorAcknowledgeFailure;
-        goto finish;
+        return createErrorCodeLayer1(kCheckFlags, kErrorAcknowledgeFailure, kCheckFlags, kErrorError);
     }
 
     if (LL_I2C_IsActiveFlag_ARLO(descriptor)) {
         LL_I2C_ClearFlag_ARLO(descriptor);
-        error_code = kErrorArbitrationLost;
-        goto finish;
+        return createErrorCodeLayer1(kCheckFlags, kErrorArbitrationLost, kCheckFlags, kErrorError);
     }
 
     if (LL_I2C_IsActiveFlag_BERR(descriptor)) {
         LL_I2C_ClearFlag_BERR(descriptor);
         LL_I2C_GenerateStopCondition(descriptor);
-        error_code = kErrorBusError;
-        goto finish;
+        return createErrorCodeLayer1(kCheckFlags, kErrorBusError, kCheckFlags, kErrorError);
     }
 
     if (systickTimeout(start_tick, timeout_ms)) {
         LL_I2C_GenerateStopCondition(descriptor);
-        error_code = kErrorTimeout;
-        goto finish;
-    }
-
-finish:
-    if (error_code != kErrorNone) {
-        return createErrorCodeLayer1(kCheckFlags, error_code, 1, kErrorError);
-        LL_I2C_EnableReset(descriptor);
+        return createErrorCodeLayer1(kCheckFlags, kErrorTimeout, kCheckFlags, kErrorError);
     }
 
     return kSuccessCode;
