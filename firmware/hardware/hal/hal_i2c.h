@@ -17,6 +17,7 @@
  * I²C errors
  */
 typedef enum : uint8_t {
+    kErrorNone = 0,                ///< No I²C error
     kErrorAcknowledgeFailure = 1,  ///< AF : Acknowledge failure
     kErrorArbitrationLost = 2,     ///< ARLO : Arbitration Lost
     kErrorBusError = 3,            ///< BERR : Bus error

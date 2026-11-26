@@ -30,6 +30,7 @@ typedef enum : uint8_t {
     kWriteRegisters = 3,       ///< writeRegisters() function
     kCheckErrors = 4,          ///< checkI2CFlags() function
     kInitiateTransaction = 5,  ///< initiateTransaction() function
+    kCheckFlags = 6,           ///< checkI2CFlags() function
 } FunctionCode;
 
 static ErrorCode initiateTransaction(I2C_TypeDef* descriptor, uint8_t slave_address, uint8_t first_register);
@@ -207,26 +208,38 @@ static ErrorCode initiateTransaction(I2C_TypeDef* descriptor, uint8_t slave_addr
  * @retval 4 Timeout
  */
 static ErrorCode checkI2CFlags(I2C_TypeDef* descriptor, uint32_t start_tick, uint32_t timeout_ms) {
+    I2CError error_code = kErrorNone;
+
     if (LL_I2C_IsActiveFlag_AF(descriptor)) {
         LL_I2C_ClearFlag_AF(descriptor);
         LL_I2C_GenerateStopCondition(descriptor);
-        return createErrorCode(kCheckErrors, kErrorAcknowledgeFailure, kErrorError);
+        error_code = kErrorAcknowledgeFailure;
+        goto finish;
     }
 
     if (LL_I2C_IsActiveFlag_ARLO(descriptor)) {
         LL_I2C_ClearFlag_ARLO(descriptor);
-        return createErrorCode(kCheckErrors, kErrorArbitrationLost, kErrorError);
+        error_code = kErrorArbitrationLost;
+        goto finish;
     }
 
     if (LL_I2C_IsActiveFlag_BERR(descriptor)) {
         LL_I2C_ClearFlag_BERR(descriptor);
         LL_I2C_GenerateStopCondition(descriptor);
-        return createErrorCode(kCheckErrors, kErrorBusError, kErrorError);
+        error_code = kErrorBusError;
+        goto finish;
     }
 
     if (systickTimeout(start_tick, timeout_ms)) {
         LL_I2C_GenerateStopCondition(descriptor);
-        return createErrorCode(kCheckErrors, kErrorTimeout, kErrorError);
+        error_code = kErrorTimeout;
+        goto finish;
+    }
+
+finish:
+    if (error_code != kErrorNone) {
+        return createErrorCodeLayer1(kCheckFlags, error_code, 1, kErrorError);
+        LL_I2C_EnableReset(descriptor);
     }
 
     return kSuccessCode;
