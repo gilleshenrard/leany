@@ -17,6 +17,7 @@
 
 #include "errorstack.h"
 #include "shared_i2c.h"
+#include "systick.h"
 
 /**
  * @brief Enumeration of all the function ID used in errors
@@ -30,6 +31,7 @@ typedef enum : uint8_t {
 static constexpr uint8_t kControlCode = 0b01010000U;            ///< Mandatory control bits, left-shifted
 static constexpr uint8_t kUnconnectedChipSelect = 0b00000000U;  ///< Internally connected address bits value
 static constexpr uint8_t kSlaveAddress = (kControlCode | kUnconnectedChipSelect);  ///< I²C slave address
+static constexpr uint8_t kWriteCycle_ms = 6U;  ///< Number of milliseconds necessary to finish a write cycle
 
 // state variables
 static I2C_TypeDef* i2c_handle = I2C1;  ///< I²C handle to use with all transmissons
@@ -37,6 +39,15 @@ static I2C_TypeDef* i2c_handle = I2C1;  ///< I²C handle to use with all transmi
 /********************************************************************************************************************************************/
 /********************************************************************************************************************************************/
 
+/**
+ * Read data on the EEPROM
+ *
+ * @param memory_address Address of the first byte to read in memory
+ * @param[out] data Buffer to which save the bytes read
+ * @param nb_data_bytes Number of data bytes to read
+ * @retval 0 Success
+ * @retval 1 Error while reading data
+ */
 ErrorCode readEEPROMdata(uint8_t memory_address, uint8_t* data, uint8_t nb_data_bytes) {
     ErrorCode result = readSharedI2Cregisters(i2c_handle, kSlaveAddress, memory_address, data, nb_data_bytes);
     if (isError(result)) {
@@ -46,9 +57,24 @@ ErrorCode readEEPROMdata(uint8_t memory_address, uint8_t* data, uint8_t nb_data_
     return result;
 }
 
+/**
+ * Write data on the EEPROM
+ *
+ * @param memory_address Address of the first byte to write in memory
+ * @param[out] data Buffer from which write the bytes read
+ * @param nb_data_bytes Number of data bytes to write
+ * @retval 0 Success
+ * @retval 1 Error while writing data
+ */
 ErrorCode writeEEPROMdata(uint8_t memory_address, const uint8_t* data, uint8_t nb_data_bytes) {
     LL_GPIO_ResetOutputPin(EEPROM_WP_GPIO_Port, EEPROM_WP_Pin);
     ErrorCode result = writeSharedI2CRegisters(i2c_handle, kSlaveAddress, memory_address, data, nb_data_bytes);
+
+    // wait for a while after a write for the EEPROM to return to STANDBY mode
+    const uint32_t start_wait_tick = getCurrentTick();
+    while (!systickTimeout(start_wait_tick, kWriteCycle_ms)) {
+    }
+
     LL_GPIO_SetOutputPin(EEPROM_WP_GPIO_Port, EEPROM_WP_Pin);
 
     if (isError(result)) {
