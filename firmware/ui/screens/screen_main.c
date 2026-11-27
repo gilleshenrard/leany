@@ -82,7 +82,13 @@ static constexpr Layout kHorizontalLayout =  ///< Horizontal layout values
         .roll_label_y = 75U,
         .display_width = kDisplayWidth,
         .display_height = kDisplayHeight,
-        .separator_area = {.x0 = (kDisplayWidth / 2U), .y0 = 43U, .x1 = (kDisplayWidth / 2U), .y1 = 108U},
+        .separator_area =
+            {
+                .x0 = (kDisplayWidth / 2U),
+                .y0 = 43U,
+                .x1 = (kDisplayWidth / 2U),
+                .y1 = 108U,
+            },
 };
 
 static constexpr Layout kVerticalLayout =  ///< Vertical layout values
@@ -98,10 +104,13 @@ static constexpr Layout kVerticalLayout =  ///< Vertical layout values
         .roll_label_y = 130U,
         .display_width = kDisplayHeight,
         .display_height = kDisplayWidth,
-        .separator_area = {.x0 = 30U,
-                           .y0 = 22U + ((kDisplayWidth - 22U) / 2U),
-                           .x1 = 100U,
-                           .y1 = 22U + ((kDisplayWidth - 22U) / 2U)},
+        .separator_area =
+            {
+                .x0 = 30U,
+                .y0 = 22U + ((kDisplayWidth - 22U) / 2U),
+                .x1 = 100U,
+                .y1 = 22U + ((kDisplayWidth - 22U) / 2U),
+            },
 };
 
 static Label axis_labels[kNBaxis - 1U];                    ///< Labels representing the angles
@@ -121,7 +130,7 @@ static const Layout* current_layout = &kHorizontalLayout;  ///< Layout currently
  * @retval 5 Error while printing the Roll icon
  * @retval 6 Error while printing the separator line
  */
-ErrorCode setupMainScreen(void) {
+ErrorCode setupMainScreen() {
     ErrorCode result;
 
     Orientation orientation = kLandscape;

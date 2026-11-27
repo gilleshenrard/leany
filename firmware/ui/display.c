@@ -110,8 +110,12 @@ ErrorCode fillBackground(Pixel* buffer, size_t buffer_size, Orientation orientat
         }
 
         const size_t nb_bytes = ((size_t)chunk_height * display_width * sizeof(Pixel));
-        const Area chunk_area = {0, lines_sent, (uint8_t)(display_width - 1U),
-                                 (uint8_t)(lines_sent + chunk_height - (uint8_t)1U)};
+        const Area chunk_area = {
+            0,
+            lines_sent,
+            (uint8_t)(display_width - 1U),
+            (uint8_t)(lines_sent + chunk_height - (uint8_t)1U),
+        };
         result = sendScreenData(buffer, nb_bytes, buffer_size * sizeof(Pixel), &chunk_area);
 
         lines_sent = (uint8_t)(lines_sent + chunk_height);
@@ -196,14 +200,17 @@ ErrorCode printStatusBar(bool holding_status, bool zeroing_status, uint8_t scree
     result = getBatteryStatus(&battery_status);
     EXIT_ON_ERROR(result, kSetupStatus, 3)
 
-    battery_indicator = (BatteryIndicator){.x = (uint8_t)(screen_width_px - kBatteryScreenOffset),
-                                           .y = kStatusIconsY,
-                                           .label = {
-                                               .width_px = 25U,  // NOLINT (cppcoreguidelines-avoid-magic-numbers)
-                                               .x_left = kStatusIconsY,
-                                               .y_top = kStatusIconsY,
-                                               .font = &kInterV_7pt_alpha_descriptor,
-                                           }};
+    battery_indicator = (BatteryIndicator){
+        .x = (uint8_t)(screen_width_px - kBatteryScreenOffset),
+        .y = kStatusIconsY,
+        .label =
+            {
+                .width_px = 25U,  // NOLINT (cppcoreguidelines-avoid-magic-numbers)
+                .x_left = kStatusIconsY,
+                .y_top = kStatusIconsY,
+                .font = &kInterV_7pt_alpha_descriptor,
+            },
+    };
     result = printBatteryIndicator(&battery_status, &battery_indicator);
     EXIT_ON_ERROR(result, kSetupStatus, 4)
 
@@ -228,14 +235,22 @@ ErrorCode printStatusBar(bool holding_status, bool zeroing_status, uint8_t scree
 ErrorCode printIcon(Icon icon, uint8_t x_left_px, uint8_t y_top_px, ColourBigEndian foreground_colour) {
     const uint8_t icon_width_px = getIconWidth(icon);
     Bitmap metadata = {
-        .output_buffer = display_buffer, .x_offset_px = 0, .y_offset_px = 0, .container_width_px = icon_width_px};
+        .output_buffer = display_buffer,
+        .x_offset_px = 0,
+        .y_offset_px = 0,
+        .container_width_px = icon_width_px,
+    };
 
     ErrorCode result = uncompressIcon(icon, &metadata, foreground_colour);
     EXIT_ON_ERROR(result, kPrintIcon, 1)
 
     const uint8_t icon_height_px = getIconHeight(icon);
-    const Area character_area = {x_left_px, y_top_px, (uint8_t)(x_left_px + icon_width_px - (uint8_t)1U),
-                                 (uint8_t)(y_top_px + icon_height_px - (uint8_t)1U)};
+    const Area character_area = {
+        x_left_px,
+        y_top_px,
+        (uint8_t)(x_left_px + icon_width_px - (uint8_t)1U),
+        (uint8_t)(y_top_px + icon_height_px - (uint8_t)1U),
+    };
     result = sendScreenData(display_buffer, ((size_t)icon_width_px * icon_height_px * sizeof(Pixel)), kFrameBufferSize,
                             &character_area);
     EXIT_ON_ERROR(result, kPrintIcon, 2)
@@ -256,7 +271,11 @@ ErrorCode printBatteryIndicator(const BatteryStatus* status, BatteryIndicator* i
     //compute the battery icon dimensions
     const uint8_t icon_width_px = getIconWidth(kIconBattery);
     Bitmap metadata = {
-        .output_buffer = display_buffer, .x_offset_px = 0, .y_offset_px = 0, .container_width_px = icon_width_px};
+        .output_buffer = display_buffer,
+        .x_offset_px = 0,
+        .y_offset_px = 0,
+        .container_width_px = icon_width_px,
+    };
 
     //uncompress the battery icon and bars
     ErrorCode result = uncompressIcon(kIconBattery, &metadata, (status->charging ? kColourAccent : kColourEnabled));
@@ -270,7 +289,7 @@ ErrorCode printBatteryIndicator(const BatteryStatus* status, BatteryIndicator* i
         (uint8_t)(indicator->x + kBatteryIconXoffset),
         indicator->y,
         (uint8_t)(indicator->x + kBatteryIconXoffset + icon_width_px - (uint8_t)1U),
-        (uint8_t)(indicator->y + icon_height_px - (uint8_t)1U)
+        (uint8_t)(indicator->y + icon_height_px - (uint8_t)1U),
         // clang-format on
     };
     result = sendScreenData(display_buffer, ((size_t)icon_width_px * icon_height_px * sizeof(Pixel)), kFrameBufferSize,
@@ -294,7 +313,7 @@ ErrorCode printBatteryIndicator(const BatteryStatus* status, BatteryIndicator* i
         indicator->x,
         indicator->y,
         (uint8_t)(indicator->x + kBatteryLabelWidthPX - (uint8_t)1U),
-        (uint8_t)(indicator->y + label_height - (uint8_t)1U)
+        (uint8_t)(indicator->y + label_height - (uint8_t)1U),
         // clang-format on
     };
     result = sendScreenData(display_buffer, ((size_t)kBatteryLabelWidthPX * label_height * sizeof(Pixel)),
@@ -308,4 +327,4 @@ ErrorCode printBatteryIndicator(const BatteryStatus* status, BatteryIndicator* i
  *
  * @return Indicator
  */
-BatteryIndicator* getBatteryIndicator(void) { return &battery_indicator; }
+BatteryIndicator* getBatteryIndicator() { return &battery_indicator; }

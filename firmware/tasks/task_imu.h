@@ -14,25 +14,25 @@
 #include "orientation.h"
 
 // IMU functions
-void createIMUtask(void);
+void createIMUtask();
 void IMUinterruptTriggered(uint8_t interrupt_pin);
 int16_t getAngleDegreesTenths(Axis axis);
-void IMUzeroDown(void);
-void IMUcancelZeroing(void);
-bool isIMUzeroed(void);
-float getIMU_KP(void);
-float getIMU_KI(void);
-bool isManualPureGyroEnabled(void);
+void IMUzeroDown();
+void IMUcancelZeroing();
+bool isIMUzeroed();
+float getIMU_KP();
+float getIMU_KI();
+bool isManualPureGyroEnabled();
 void setIMU_KI(float value);
 void setIMU_KP(float value);
 void setManualPureGyroEnabled(bool value);
-bool toggleIMU_hold(void);
-bool isIMUmeasurementsHolding(void);
-float getMinAlignmentCosine(void);
+bool toggleIMU_hold();
+bool isIMUmeasurementsHolding();
+float getMinAlignmentCosine();
 void setMinAlignmentCosine(float value);
-float getMaxNormDeviation(void);
+float getMaxNormDeviation();
 void setMaxNormDeviation(float value);
-float getMinimumKpTrustFactor(void);
+float getMinimumKpTrustFactor();
 void setMinimumKpTrustFactor(float value);
 ErrorCode setDisplayOrientation(Orientation new_orientation);
 ErrorCode getDisplayOrientation(Orientation* orientation);

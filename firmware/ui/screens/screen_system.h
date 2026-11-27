@@ -12,7 +12,7 @@
 #include "errorstack.h"
 #include "hardware_events.h"
 
-ErrorCode setupSystemScreen(void);
+ErrorCode setupSystemScreen();
 ErrorCode treatSystemScreenMessages(const bool message_flags[kNbEvents]);
 
 #endif

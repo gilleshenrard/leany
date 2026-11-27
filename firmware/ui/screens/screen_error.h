@@ -10,6 +10,6 @@
 #include "errorstack.h"
 
 ErrorCode setupErrorScreen(const ErrorCode* error);
-ErrorCode updateErrorAnimation(void);
+ErrorCode updateErrorAnimation();
 
 #endif

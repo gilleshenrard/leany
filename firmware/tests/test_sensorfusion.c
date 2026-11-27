@@ -27,25 +27,25 @@ static void iterate_filter(MahonyContext* filter_context, const IMUsample* sampl
 static float quat_norm(const Quaternion* quat);
 static bool isContextReset(const MahonyContext* filter_context);
 static bool floats_bit_identical(float first, float second);
-static void test_null_pointer_guards(void);
-static void test_tick_handles_overflow(void);
-static void test_bad_accel_samples_skipped_without_reset(void);
-static void test_misaligned_accel_reduces_trust_but_keeps_updating(void);
-static void test_manual_pure_gyro_zeroes_correction(void);
-static void test_sustained_misalignment_never_freezes_updates(void);
-static void test_trust_weight_full_at_perfect_conditions(void);
-static void test_trust_weight_floored_beyond_alignment_limit(void);
-static void test_trust_weight_scales_with_norm_deviation(void);
-static void test_reset_clears_derived_trust_and_cause_fields(void);
-static void test_yaw_angle_returns_0(void);
-static void test_correct_attitude_angle_calculation(void);
-static void test_controller_no_shift_at_rest(void);
-static void test_gyro_integration_accumulates_correctly(void);
-static void test_normalisation_prevents_drift_under_sustained_input(void);
-static void test_integration_stable_at_high_angular_rate(void);
-static void test_integral_clamped_on_windup(void);
-static void test_out_of_range_axis_returns_0(void);
-static void test_bad_quaternion_norm_triggers_reset(void);
+static void test_null_pointer_guards();
+static void test_tick_handles_overflow();
+static void test_bad_accel_samples_skipped_without_reset();
+static void test_misaligned_accel_reduces_trust_but_keeps_updating();
+static void test_manual_pure_gyro_zeroes_correction();
+static void test_sustained_misalignment_never_freezes_updates();
+static void test_trust_weight_full_at_perfect_conditions();
+static void test_trust_weight_floored_beyond_alignment_limit();
+static void test_trust_weight_scales_with_norm_deviation();
+static void test_reset_clears_derived_trust_and_cause_fields();
+static void test_yaw_angle_returns_0();
+static void test_correct_attitude_angle_calculation();
+static void test_controller_no_shift_at_rest();
+static void test_gyro_integration_accumulates_correctly();
+static void test_normalisation_prevents_drift_under_sustained_input();
+static void test_integration_stable_at_high_angular_rate();
+static void test_integral_clamped_on_windup();
+static void test_out_of_range_axis_returns_0();
+static void test_bad_quaternion_norm_triggers_reset();
 
 //constants
 static constexpr float kNormTolerance = 0.005F;          ///< Tolerance for quaternion norm comparisons
@@ -75,7 +75,7 @@ static constexpr IMUsample kPureGravity = {.accelerometer_g[kZaxis] = 1.0F};  //
  *
  * @return UNITY_END result
  */
-int main(void) {
+int main() {
     UNITY_BEGIN();
     RUN_TEST(test_null_pointer_guards);
     RUN_TEST(test_tick_handles_overflow);
@@ -102,7 +102,7 @@ int main(void) {
 /**
  * Initialise the filter context to a clean, known state before each test.
  */
-void setUp(void) {
+void setUp() {
     context = (MahonyContext){
         .base_kp = kProportionalGain,
         .base_ki = kIntegralGain,
@@ -129,7 +129,7 @@ void setUp(void) {
 /**
  * Free up the resources used during each test
  */
-void tearDown(void) {}
+void tearDown() {}
 
 /*********************************************************************************************************************************/
 // TEST FUNCTIONS
@@ -150,7 +150,7 @@ void tearDown(void) {}
  * call verifies the guard does not over-reject valid input, making it a
  * combined positive and negative test.
  */
-static void test_null_pointer_guards(void) {
+static void test_null_pointer_guards() {
     const MahonyContext old_context = context;
     const IMUsample violent_pitch = {
         .accelerometer_g[kZaxis] = 1.0F,
@@ -204,7 +204,7 @@ static void test_null_pointer_guards(void) {
  * isContextReset() intentionally does not check that field — it is asserted
  * directly here instead.
  */
-static void test_tick_handles_overflow(void) {
+static void test_tick_handles_overflow() {
     const IMUsample violent_pitch = {
         .accelerometer_g[kZaxis] = 1.0F,
         .gyroscope_radps[kYaxis] = kStrongGyro_radps,
@@ -257,7 +257,7 @@ static void test_tick_handles_overflow(void) {
  * as opposed to misalignment, which is handled by continuous trust-weighting
  * (see test_misaligned_accel_reduces_trust_but_keeps_updating).
  */
-static void test_bad_accel_samples_skipped_without_reset(void) {
+static void test_bad_accel_samples_skipped_without_reset() {
     const IMUsample bad_sample = {.accelerometer_g[kXaxis] = 5.0F};  // NOLINT(readability-magic-numbers)
     const uint8_t bad_streak_length = 10U;                           // NOLINT(readability-magic-numbers)
 
@@ -300,7 +300,7 @@ static void test_bad_accel_samples_skipped_without_reset(void) {
  * runs unconditionally through applyTrustToCoefficients()'s continuous
  * weighting instead.
  */
-static void test_misaligned_accel_reduces_trust_but_keeps_updating(void) {
+static void test_misaligned_accel_reduces_trust_but_keeps_updating() {
     iterate_filter(&context, &kPureGravity, kConvergenceSteps);
 
     const Quaternion attitude_before = context.attitude;
@@ -349,7 +349,7 @@ static void test_misaligned_accel_reduces_trust_but_keeps_updating(void) {
  * base_kp * kMinKpTrustFraction, regardless of what applyTrustToCoefficients()
  * computed from the (here, deliberately bad) sensor data.
  */
-static void test_manual_pure_gyro_zeroes_correction(void) {
+static void test_manual_pure_gyro_zeroes_correction() {
     const float rate_90degrees_in_1sec = (kPI_F * 0.5F);
 
     context.state.manual_pure_gyro = true;
@@ -391,7 +391,7 @@ static void test_manual_pure_gyro_zeroes_correction(void) {
  * longer exists for alignment; only normValid() retains it, deliberately,
  * for catastrophic norms (see test_bad_accel_samples_skipped_without_reset).
  */
-static void test_sustained_misalignment_never_freezes_updates(void) {
+static void test_sustained_misalignment_never_freezes_updates() {
     const IMUsample persistently_misaligned = {.accelerometer_g = {1.0F, 0.0F, 0.0F}};  // NOLINT(*-magic-numbers)
 
     iterate_filter(&context, &persistently_misaligned, kSustainedSteps);
@@ -420,7 +420,7 @@ static void test_sustained_misalignment_never_freezes_updates(void) {
  * Exercises the "ceiling" end of applyTrustToCoefficients()'s two
  * interpolation curves together, indirectly (the function is private).
  */
-static void test_trust_weight_full_at_perfect_conditions(void) {
+static void test_trust_weight_full_at_perfect_conditions() {
     context.dt.last_sampled_tick = 1U;
     updateMahonyFilter(&context, &kPureGravity);
 
@@ -447,7 +447,7 @@ static void test_trust_weight_full_at_perfect_conditions(void) {
  * against the interpolation extrapolating to a negative trust value for
  * inputs beyond the configured range.
  */
-static void test_trust_weight_floored_beyond_alignment_limit(void) {
+static void test_trust_weight_floored_beyond_alignment_limit() {
     const IMUsample perpendicular_accel = {.accelerometer_g = {1.0F, 0.0F, 0.0F}};  // NOLINT(*-magic-numbers)
 
     context.dt.last_sampled_tick = 1U;
@@ -478,7 +478,7 @@ static void test_trust_weight_floored_beyond_alignment_limit(void) {
  * keeping direction constant and varying magnitude only. Uses the now-public
  * kMaxNormEpsilon directly rather than a mirrored copy.
  */
-static void test_trust_weight_scales_with_norm_deviation(void) {
+static void test_trust_weight_scales_with_norm_deviation() {
     const float norm_deviation = 0.1F;  // NOLINT(cppcoreguidelines-avoid-magic-numbers)
     const float expected_trust = (1.0F - (norm_deviation / kMaxNormEpsilon));
     const IMUsample deviated_norm = {.accelerometer_g[kZaxis] = (1.0F + norm_deviation)};
@@ -505,7 +505,7 @@ static void test_trust_weight_scales_with_norm_deviation(void) {
  * directly, the one path where kNone is the correct expected value, and
  * checks it explicitly.
  */
-static void test_reset_clears_derived_trust_and_cause_fields(void) {
+static void test_reset_clears_derived_trust_and_cause_fields() {
     // NOLINTBEGIN (cppcoreguidelines-avoid-magic-numbers)
     context.attitude.q1 = 0.3F;
     context.state.error_integrals[kXaxis] = 0.1F;
@@ -534,7 +534,7 @@ static void test_reset_clears_derived_trust_and_cause_fields(void) {
  * which unconditionally returns 0.0F. Documents the absence of yaw
  * estimation as an explicit contract rather than an untested assumption.
  */
-static void test_yaw_angle_returns_0(void) {
+static void test_yaw_angle_returns_0() {
     // NOLINTNEXTLINE (cppcoreguidelines-avoid-magic-numbers)
     TEST_ASSERT_EQUAL_FLOAT(0.0F, angleAlongAxis(&context.attitude, kZaxis));
 }
@@ -552,7 +552,7 @@ static void test_yaw_angle_returns_0(void) {
  * the acos path and the clamp applied to q0 do not introduce any offset at
  * the identity quaternion.
  */
-static void test_correct_attitude_angle_calculation(void) {
+static void test_correct_attitude_angle_calculation() {
     // NOLINTNEXTLINE (cppcoreguidelines-avoid-magic-numbers)
     TEST_ASSERT_EQUAL_FLOAT(0.0F, getAttitudeAngle(&context.attitude));
 }
@@ -573,7 +573,7 @@ static void test_correct_attitude_angle_calculation(void) {
  * test verifies no spurious drift accumulates through floating-point
  * approximation of zero over 2000 iterations.
  */
-static void test_controller_no_shift_at_rest(void) {
+static void test_controller_no_shift_at_rest() {
     iterate_filter(&context, &kPureGravity, kConvergenceSteps);
 
     //make sure the attitude still points to pure gravity (within acceptable range)
@@ -600,7 +600,7 @@ static void test_controller_no_shift_at_rest(void) {
  * skipped entirely, so the only active path is the quaternion derivative
  * and the Euler integration step.
  */
-static void test_gyro_integration_accumulates_correctly(void) {
+static void test_gyro_integration_accumulates_correctly() {
     const float rate_90degrees_in_1sec = (kPI_F * 0.5F);
 
     // Switch to zero correction gains: the filter becomes a pure integrator
@@ -637,7 +637,7 @@ static void test_gyro_integration_accumulates_correctly(void) {
  * Removing or breaking that call would cause this test to fail within
  * a few hundred iterations.
  */
-static void test_normalisation_prevents_drift_under_sustained_input(void) {
+static void test_normalisation_prevents_drift_under_sustained_input() {
     const IMUsample skewed = {
         // NOLINTBEGIN (cppcoreguidelines-avoid-magic-numbers)
         .accelerometer_g = {0.1F, 0.2F, 0.95F},
@@ -667,7 +667,7 @@ static void test_normalisation_prevents_drift_under_sustained_input(void) {
  * This threshold was derived empirically with base_kp=25, base_ki=5: the accel
  * correction actively counters the rotation, but does not fully cancel it.
  */
-static void test_integration_stable_at_high_angular_rate(void) {
+static void test_integration_stable_at_high_angular_rate() {
     const float min_expected_pitch_change_rad = 0.1F;
     const float pitch_before = angleAlongAxis(&context.attitude, kYaxis);
 
@@ -708,7 +708,7 @@ static void test_integration_stable_at_high_angular_rate(void) {
  * mirrors mahony.c's private kMaxIntegralError, and kExpectedAlignmentLimit
  * documents why 10° was chosen over the old 90° sample.
  */
-static void test_integral_clamped_on_windup(void) {
+static void test_integral_clamped_on_windup() {
     // ki high enough that even scaled-down trust (~0.55 at 10°) still drives
     // rapid saturation well within kAlignmentCheckSteps
     static constexpr float kHighKi = 100.0F;       // NOLINT(cppcoreguidelines-avoid-magic-numbers)
@@ -746,7 +746,7 @@ static void test_integral_clamped_on_windup(void) {
  * no-op contract for sentinel values. Without this test, removing the case
  * would go unnoticed since default already covers it.
  */
-static void test_out_of_range_axis_returns_0(void) {
+static void test_out_of_range_axis_returns_0() {
     // NOLINTNEXTLINE (readability-magic-numbers)
     TEST_ASSERT_EQUAL_FLOAT(0.0F, angleAlongAxis(&context.attitude, kNBaxis));
 }
@@ -773,7 +773,7 @@ static void test_out_of_range_axis_returns_0(void) {
  * last_reset_cause (see its doc comment) since the real cause here is
  * kQuaternionNanInf, not kNone — asserted directly.
  */
-static void test_bad_quaternion_norm_triggers_reset(void) {
+static void test_bad_quaternion_norm_triggers_reset() {
     const IMUsample nan_gyro = {
         .accelerometer_g[kZaxis] = 1.0F,
         .gyroscope_radps[kXaxis] = NAN,

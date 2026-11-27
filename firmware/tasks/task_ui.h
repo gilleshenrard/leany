@@ -12,7 +12,7 @@
 #include "errorstack.h"
 #include "hardware_events.h"
 
-ErrorCode createUItask(void);
+ErrorCode createUItask();
 bool dispatchEventToUI(Event event);
 
 #endif  // UI_UI_H

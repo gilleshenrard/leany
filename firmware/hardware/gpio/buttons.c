@@ -32,7 +32,7 @@ typedef enum : uint16_t {
 typedef enum : uint8_t {
     kButtonZero = 0,  ///< Zero button
     kButtonHold,      ///< Hold button
-    kNBbuttons        ///< Number of buttons defined
+    kNBbuttons,       ///< Number of buttons defined
 } ButtonType;
 _Static_assert((kNBbuttons <= UINT8_MAX), "The application supports maximum 255 buttons");
 
@@ -59,7 +59,7 @@ typedef struct {
 } Button;
 
 //machine state
-static void reactToButtons(void);
+static void reactToButtons();
 static void stateReleased(ButtonType button);
 static void statePressed(ButtonType button);
 static void stateHeld(ButtonType button);
@@ -83,7 +83,7 @@ static Button buttons[kNBbuttons] = {
  * @retval 0 Success
  * @retval 1 Invalid button state reached
  */
-ErrorCode runButtonsStateMachine(void) {
+ErrorCode runButtonsStateMachine() {
     for (uint8_t i = 0; i < kNBbuttons; i++) {
         switch (buttons[i].state) {
             case kButtonReleased:
@@ -113,7 +113,7 @@ ErrorCode runButtonsStateMachine(void) {
 /**
  * React to specific buttons' change of state
  */
-static void reactToButtons(void) {
+static void reactToButtons() {
     if (consumeClickEvent(kButtonZero)) {
         triggerHardwareEvent(kEventZero);
     }

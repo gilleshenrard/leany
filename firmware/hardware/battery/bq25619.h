@@ -10,13 +10,13 @@
 #include "bq25619_registers.h"
 #include "errorstack.h"
 
-ErrorCode testBQ25619identifier(void);
-ErrorCode resetBQ25619(void);
-ErrorCode configureBQ25619(void);
+ErrorCode testBQ25619identifier();
+ErrorCode resetBQ25619();
+ErrorCode configureBQ25619();
 ErrorCode updateBQ25619status(ChargerStatus* new_status, ChargerStatus* changes);
 bool isBQ25619charging(const ChargerStatus* status);
 bool BQ25619statusChanged(const ChargerStatus* changes);
 bool BQ25619Error(const ChargerStatus* status);
-ErrorCode disconnectBattery(void);
+ErrorCode disconnectBattery();
 
 #endif

@@ -52,7 +52,7 @@ static volatile TaskHandle_t latest_task = nullptr;  ///< Handle used by the Fre
 /**
  * Handler called upon DMA transfer complete
  */
-void st7735sDMAinterruptHandler(void) {
+void st7735sDMAinterruptHandler() {
     BaseType_t has_woken = 0;
     vTaskNotifyGiveFromISR(latest_task, &has_woken);
     portYIELD_FROM_ISR(has_woken);
@@ -135,7 +135,7 @@ ErrorCode readRegisters(SPI* descriptor, SPIregister first_register, SPIregister
 
     //make sure neither the handle nor the buffer are nullptr
     if (!descriptor->handle || !value) {
-        return (createErrorCode(kSPIreadRegisters, 1, kErrorCritical));
+        return createErrorCode(kSPIreadRegisters, 1, kErrorCritical);
     }
 
     //set timeout timer and enable CS
@@ -165,7 +165,7 @@ ErrorCode readRegisters(SPI* descriptor, SPIregister first_register, SPIregister
 
     //if timeout, error
     if (systickTimeout(spi_start_tick, kSPItimeoutMS)) {
-        return (createErrorCode(kSPIreadRegisters, 2, kErrorWarning));
+        return createErrorCode(kSPIreadRegisters, 2, kErrorWarning);
     }
 
     return kSuccessCode;
@@ -187,7 +187,7 @@ ErrorCode writeRegistersAndContinue(SPI* descriptor, SPIregister register_number
                                     size_t size) {
     //if invalid parameters, error
     if ((!descriptor->handle) || (!parameters && size) || (register_number >= descriptor->highest_register_number)) {
-        return (createErrorCode(kSPIwriteRegistersContinue, 1, kErrorWarning));
+        return createErrorCode(kSPIwriteRegistersContinue, 1, kErrorWarning);
     }
 
     //set timeout timer and enable CS
@@ -213,7 +213,7 @@ ErrorCode writeRegistersAndContinue(SPI* descriptor, SPIregister register_number
 
     //if timeout, error
     if (systickTimeout(spi_start_tick, kSPItimeoutMS)) {
-        return (createErrorCode(kSPIwriteRegistersContinue, 2, kErrorWarning));
+        return createErrorCode(kSPIwriteRegistersContinue, 2, kErrorWarning);
     }
 
     return kSuccessCode;

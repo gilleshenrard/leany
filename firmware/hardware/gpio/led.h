@@ -47,8 +47,8 @@ static constexpr Colour kBlack = {.hex_value = 0x000000UL};        ///< 0x000000
 
 static constexpr uint16_t kSlowblinkPeriod_ms = 2000U;  ///< Number of milliseconds a slow blink period lasts
 
-void initialiseLED(void);
-void runLEDstateMachine(void);
+void initialiseLED();
+void runLEDstateMachine();
 void LEDsetEffect(EffectState new_effect, uint16_t period_ms);
 void LEDsetColour(const Colour* colour);
 void LEDsetColourHex(uint32_t hexa_code);

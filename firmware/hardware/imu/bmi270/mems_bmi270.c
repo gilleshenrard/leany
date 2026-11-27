@@ -91,8 +91,8 @@ const uint32_t kMaxSensorTimeTicks = 0xFFFFFFU;            ///< The maximum tick
 const float kSensorTimeResolutionSeconds = 0.0000390625F;  ///< How many seconds a tick lasts
 
 // Utility functions
-static ErrorCode writeConfigurationFile(void);
-static ErrorCode checkConfigurationFile(void);
+static ErrorCode writeConfigurationFile();
+static ErrorCode checkConfigurationFile();
 static ErrorCode readTemperature(float* temperature_celsius);
 static ErrorCode runAccelerometerSelfTest(RawValues* values_read, uint8_t positive_sign);
 static inline uint32_t toTicks(const uint8_t registers[3]);
@@ -164,7 +164,7 @@ static SPI spi_descriptor = {.handle = SPI1,
  * @retval 1 Error while reading the BMI270_CHIP_ID register
  * @retval 2 Incorrect device ID
  */
-ErrorCode IMUcheckDeviceID(void) {
+ErrorCode IMUcheckDeviceID() {
     BMI270register device_id = 0;
 
     LL_SPI_Enable(spi_descriptor.handle);
@@ -195,7 +195,7 @@ ErrorCode IMUcheckDeviceID(void) {
  * @retval 1 Error while requesting the soft reset
  * @retval 2 Error while disabling the advanced power mode
  */
-ErrorCode IMUsoftReset(void) {
+ErrorCode IMUsoftReset() {
     //issue a soft reset command to reset all registers to their default value
     // (useful when debugging and the supply voltage is not interrupted)
     BMI270register value = BMI2_SOFT_RESET_CMD;
@@ -227,7 +227,7 @@ ErrorCode IMUsoftReset(void) {
  * @retval 4 Error while disabling the self-test
  * @retval 5 Self-test value deltas do not match the ones stated in the datasheet
  */
-ErrorCode selfTestAccelerometer(void) {
+ErrorCode selfTestAccelerometer() {
     const BMI270register accel_range_register_number = 0x41U;  ///< Accelerometer range value register number
     BMI270register value = 0;
 
@@ -294,7 +294,7 @@ ErrorCode selfTestAccelerometer(void) {
  * @retval 3 Error while reading the self-test error code
  * @retval 4 Gyroscope self-test internal error @note Internal error code stored one layer lower
  */
-ErrorCode selfTestGyroscope(void) {
+ErrorCode selfTestGyroscope() {
     BMI270register value = 0;
 
     //set the gyro self-test trigger command
@@ -339,7 +339,7 @@ ErrorCode selfTestGyroscope(void) {
  * @retval 4 Error while requesting the BMI270 status
  * @retval 5 BMI270 status error
  */
-ErrorCode IMUinitialise(void) {
+ErrorCode IMUinitialise() {
     //make sure config file is written only once after POR or soft reset
     if (configfile_written) {
         return kSuccessCode;
@@ -386,7 +386,7 @@ ErrorCode IMUinitialise(void) {
  * @retval 0 Success
  * @retval 1 Error while writing the configuration registers
  */
-ErrorCode IMUconfigure(void) {
+ErrorCode IMUconfigure() {
     const BMI270register accel_range_register_number = 0x41U;  ///< Accelerometer range value register number
     const BMI270register gyro_range_register_number = 0x43U;   ///< Gyroscope range value register number
     const BMI270register no_fifo = 0x00;                       ///< Value used to disable the FIFO
@@ -471,7 +471,7 @@ ErrorCode IMUgetSample(IMUsample* sample) {
  *
  * @return 0 
  */
-uint8_t getNbSamplesToIgnore(void) { return 0; }
+uint8_t getNbSamplesToIgnore() { return 0; }
 
 /****************************************************************************************************************/
 /****************************************************************************************************************/
@@ -483,7 +483,7 @@ uint8_t getNbSamplesToIgnore(void) { return 0; }
  * @retval 1 Error while writing the config file
  * @retval 2 The Config file was not written correctly
  */
-static ErrorCode writeConfigurationFile(void) {
+static ErrorCode writeConfigurationFile() {
     //Write the config file provided by Bosch Sensortec
     result = writeRegisters(&spi_descriptor, BMI2_INIT_DATA_ADDR, bmi270_config_file, kConfigFileSize);
     EXIT_ON_ERROR(result, kBMI270stateInitialising, 1)
@@ -505,7 +505,7 @@ static ErrorCode writeConfigurationFile(void) {
  * @retval 1 Timeout while reading the configuration file
  * @retval 2 Data difference between configuration files
  */
-static ErrorCode checkConfigurationFile(void) {
+static ErrorCode checkConfigurationFile() {
     const uint8_t spi_rx_filler = 0xFFU;  ///< Value to send as a filler while receiving multiple bytes
 
     //set timeout timer and enable CS

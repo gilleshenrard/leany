@@ -56,8 +56,8 @@ typedef enum : uint16_t {
 
 //task functions
 static void taskGPIO(void* argument);
-static void updateADCvalues(void);
-static void updateInternalTemperature(void);
+static void updateADCvalues();
+static void updateInternalTemperature();
 static int32_t adcToInternalTemperature(uint16_t adc_raw);
 
 //state variables
@@ -75,7 +75,7 @@ static uint32_t last_adc_update_tick = 0;              ///< Last tick at which A
 /**
  * @brief Create FreeRTOS static task for the GPIO modules
  */
-void createGPIOtask(void) {
+void createGPIOtask() {
     // NOLINTBEGIN (hicpp-use-nullptr)
     static StackType_t task_stack[kStackSize_words] = {0};   ///< Buffer used as the task stack
     static StaticTask_t task_state = {0};                    ///< Task state variables
@@ -177,7 +177,7 @@ static void taskGPIO(void* argument) {
 /**
  * Read the ADC values and update the ADC reference voltage
  */
-static void updateADCvalues(void) {
+static void updateADCvalues() {
     if (systickTimeout(last_adc_update_tick, kADCrefreshMs)) {
         last_adc_update_tick = getCurrentTick();
         (void)requestADCmeasurement(kADC1);
@@ -211,7 +211,7 @@ static void updateADCvalues(void) {
 /**
  * Update the MCU internal temperature
  */
-static void updateInternalTemperature(void) {
+static void updateInternalTemperature() {
     // If not time to update the temperature, exit
     if (!systickTimeout(last_temperature_update_tick, kTemperatureRefreshMs)) {
         return;

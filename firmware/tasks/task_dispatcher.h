@@ -9,7 +9,7 @@
 #define CONTROLLER_DISPATCHER_H
 #include "errorstack.h"
 
-ErrorCode createMessageDispatchertask(void);
+ErrorCode createMessageDispatchertask();
 bool setLastErrorCode(ErrorCode error);
 bool getLastErrorCode(ErrorCode* error);
 

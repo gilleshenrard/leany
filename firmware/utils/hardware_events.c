@@ -31,7 +31,7 @@ static EventBits_t latest_events = 0;                       ///< Latest hardware
 /**
  * Create the hardware events group
  */
-void createHardwareEventsGroup(void) {
+void createHardwareEventsGroup() {
     static StaticEventGroup_t group_state;
 
     hardware_events_group = xEventGroupCreateStatic(&group_state);
@@ -98,7 +98,7 @@ bool waitForHardwareEvents(TickType_t max_wait_time_ms) {
 /**
  * Clear all the triggered hardware event flags
  */
-void clearHardwareEvents(void) { (void)xEventGroupClearBits(hardware_events_group, latest_events); }
+void clearHardwareEvents() { (void)xEventGroupClearBits(hardware_events_group, latest_events); }
 
 /**
  * Get the bitmask corresponding to a hardware event

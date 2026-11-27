@@ -13,6 +13,7 @@
 
 #include <main.h>
 #include <stdint.h>
+#include <stm32f103xb.h>
 #include <stm32f1xx_ll_gpio.h>
 
 #include "errorstack.h"
@@ -30,8 +31,9 @@ typedef enum : uint8_t {
 // constants
 static constexpr uint8_t kControlCode = 0b01010000U;            ///< Mandatory control bits, left-shifted
 static constexpr uint8_t kUnconnectedChipSelect = 0b00000000U;  ///< Internally connected address bits value
-static constexpr uint8_t kSlaveAddress = (kControlCode | kUnconnectedChipSelect);  ///< I²C slave address
 static constexpr uint8_t kWriteCycle_ms = 6U;  ///< Number of milliseconds necessary to finish a write cycle
+// cppcheck-suppress badBitmaskCheck
+static constexpr uint8_t kSlaveAddress = (kControlCode | kUnconnectedChipSelect);  ///< I²C slave address
 
 // state variables
 static I2C_TypeDef* i2c_handle = I2C1;  ///< I²C handle to use with all transmissons
@@ -48,6 +50,7 @@ static I2C_TypeDef* i2c_handle = I2C1;  ///< I²C handle to use with all transmi
  * @retval 0 Success
  * @retval 1 Error while reading data
  */
+// cppcheck-suppress unusedFunction
 ErrorCode readEEPROMdata(uint8_t memory_address, uint8_t* data, uint8_t nb_data_bytes) {
     ErrorCode result = readSharedI2Cregisters(i2c_handle, kSlaveAddress, memory_address, data, nb_data_bytes);
     if (isError(result)) {
@@ -66,6 +69,7 @@ ErrorCode readEEPROMdata(uint8_t memory_address, uint8_t* data, uint8_t nb_data_
  * @retval 0 Success
  * @retval 1 Error while writing data
  */
+// cppcheck-suppress unusedFunction
 ErrorCode writeEEPROMdata(uint8_t memory_address, const uint8_t* data, uint8_t nb_data_bytes) {
     LL_GPIO_ResetOutputPin(EEPROM_WP_GPIO_Port, EEPROM_WP_Pin);
     ErrorCode result = writeSharedI2CRegisters(i2c_handle, kSlaveAddress, memory_address, data, nb_data_bytes);

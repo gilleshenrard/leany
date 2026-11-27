@@ -54,7 +54,7 @@ typedef enum : uint8_t {
 _Static_assert((kNbEvents < UINT8_MAX), "Too many events. Event might overflow");
 
 static void runUItask(void* argument);
-static ErrorCode treatHardwareEvents(void);
+static ErrorCode treatHardwareEvents();
 static bool copyEvents(bool message_flags[kNbEvents]);
 static ErrorCode treatToggleScreenMessage(const bool message_flags[kNbEvents]);
 static ErrorCode treatErrorCodeMessage(const bool message_flags[kNbEvents]);
@@ -73,7 +73,7 @@ static SemaphoreHandle_t events_mutex = nullptr;     ///< Mutex used to protect 
  *
  * @return Success
  */
-ErrorCode createUItask(void) {
+ErrorCode createUItask() {
     // NOLINTBEGIN (hicpp-use-nullptr)
     static StackType_t task_stack[kStackSize_words] = {0};  ///< Buffer used as the task stack
     static StaticTask_t task_state = {0};                   ///< Task state variables}
@@ -228,7 +228,7 @@ static ErrorCode treatToggleScreenMessage(const bool message_flags[kNbEvents]) {
  * @retval 2 Error while treating Error Code messages
  * @retval 3 Error while treating messages addresses to the current screen
  */
-static ErrorCode treatHardwareEvents(void) {
+static ErrorCode treatHardwareEvents() {
     ErrorCode result;
 
     //gather the events sent by the dispatcher

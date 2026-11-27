@@ -61,10 +61,10 @@ typedef enum : uint8_t {
 
 // State machine functions
 static void taskIMU(void* argument);
-static ErrorCode stateStartup(void);
-static ErrorCode stateConfiguring(void);
-static ErrorCode ignoreSamples(void);
-static ErrorCode stateMeasuring(void);
+static ErrorCode stateStartup();
+static ErrorCode stateConfiguring();
+static ErrorCode ignoreSamples();
+static ErrorCode stateMeasuring();
 
 // Utility functions
 static void consumeStateMachineError(ErrorCode code);
@@ -84,12 +84,15 @@ static volatile bool task_notifiable = false;  ///< Flag indicating whether the 
 static float angles_zeroing_rad[kNBaxis - 1] = {0, 0};  ///< Angles used to zero out the measurements
 static bool holding = false;                            ///< Flag indicating whether the measurements are held
 static bool zeroed = false;                             ///< Measurements zeroing status
-static MahonyContext filter_context = {.base_ki = kIntegralGain,
-                                       .base_kp = kProportionalGain,  // computed with 1/Tau
-                                       .min_alignment_cosine = kMinAlignCosine,
-                                       .max_norm_epsilon = kMaxNormEpsilon,
-                                       .min_kp_trust_factor = kMinKpTrustFactor,
-                                       .state.manual_pure_gyro = false};  ///< Current Mahony filter context
+static MahonyContext filter_context =                   ///< Current Mahony filter context
+    {
+        .base_ki = kIntegralGain,
+        .base_kp = kProportionalGain,  // computed with 1/Tau
+        .min_alignment_cosine = kMinAlignCosine,
+        .max_norm_epsilon = kMaxNormEpsilon,
+        .min_kp_trust_factor = kMinKpTrustFactor,
+        .state.manual_pure_gyro = false,
+};
 
 /****************************************************************************************************************/
 /****************************************************************************************************************/
@@ -117,7 +120,7 @@ void IMUinterruptTriggered(uint8_t interrupt_pin) {
 /**
  * Create the FreeRTOS static task taking care of the IMU sensor
  */
-void createIMUtask(void) {
+void createIMUtask() {
     // NOLINTBEGIN (hicpp-use-nullptr)
     static StackType_t task_stack[kStackSize_words] = {0};   ///< Buffer used as the task stack
     static StaticTask_t task_state = {0};                    ///< Task state variables
@@ -162,7 +165,7 @@ int16_t getAngleDegreesTenths(Axis axis) {
 /**
  * @brief Set the measurements in relative mode and zero down the values
  */
-void IMUzeroDown(void) {
+void IMUzeroDown() {
     if (xSemaphoreTake(angles_mutex, pdMS_TO_TICKS(kMutexMS)) == pdFALSE) {
         return;
     }
@@ -177,7 +180,7 @@ void IMUzeroDown(void) {
 /**
  * @brief Set the measurements in absolute mode (no zeroing compensation)
  */
-void IMUcancelZeroing(void) {
+void IMUcancelZeroing() {
     if (xSemaphoreTake(angles_mutex, pdMS_TO_TICKS(kMutexMS)) == pdFALSE) {
         return;
     }
@@ -195,7 +198,7 @@ void IMUcancelZeroing(void) {
  * @retval true IMU is in relative mode
  * @retval false IMU is in absolute mode 
  */
-bool isIMUzeroed(void) {
+bool isIMUzeroed() {
     bool current_zeroing = false;
 
     if (xSemaphoreTake(angles_mutex, pdMS_TO_TICKS(kMutexMS)) == pdTRUE) {
@@ -211,7 +214,7 @@ bool isIMUzeroed(void) {
  *
  * @return kP value
  */
-float getIMU_KP(void) {
+float getIMU_KP() {
     float current_kp = 0.0F;
 
     if (xSemaphoreTake(angles_mutex, pdMS_TO_TICKS(kMutexMS)) == pdTRUE) {
@@ -227,7 +230,7 @@ float getIMU_KP(void) {
  *
  * @return kI value
  */
-float getIMU_KI(void) {
+float getIMU_KI() {
     float current_ki = 0.0F;
 
     if (xSemaphoreTake(angles_mutex, pdMS_TO_TICKS(kMutexMS)) == pdTRUE) {
@@ -277,7 +280,7 @@ void setIMU_KP(float value) {
  *
  * @return New Holding value
  */
-bool toggleIMU_hold(void) {
+bool toggleIMU_hold() {
     bool new_holding = false;
     if (xSemaphoreTake(angles_mutex, pdMS_TO_TICKS(kMutexMS)) == pdTRUE) {
         holding = (bool)!holding;
@@ -294,7 +297,7 @@ bool toggleIMU_hold(void) {
  * @retval 1 IMU is in hold mode
  * @retval 0 IMU is running normally
  */
-bool isIMUmeasurementsHolding(void) {
+bool isIMUmeasurementsHolding() {
     bool current_holding = false;
 
     if (xSemaphoreTake(angles_mutex, pdMS_TO_TICKS(kMutexMS)) == pdTRUE) {
@@ -323,7 +326,7 @@ void setManualPureGyroEnabled(bool value) {
  * @retval true Enabled
  * @retval false Disabled
  */
-bool isManualPureGyroEnabled(void) {
+bool isManualPureGyroEnabled() {
     bool enabled = false;
 
     if (xSemaphoreTake(angles_mutex, pdMS_TO_TICKS(kMutexMS)) == pdTRUE) {
@@ -417,7 +420,7 @@ ErrorCode getMahonyContext(MahonyContext* context) {
  *
  * @return Minimum alignment cosine
  */
-float getMinAlignmentCosine(void) {
+float getMinAlignmentCosine() {
     float alignment_cosine = 0.0F;
 
     if (xSemaphoreTake(angles_mutex, pdMS_TO_TICKS(kMutexMS)) == pdTRUE) {
@@ -449,7 +452,7 @@ void setMinAlignmentCosine(float value) {
  *
  * @return Maximum deviation
  */
-float getMaxNormDeviation(void) {
+float getMaxNormDeviation() {
     float max_epsilon = 0.0F;
 
     if (xSemaphoreTake(angles_mutex, pdMS_TO_TICKS(kMutexMS)) == pdTRUE) {
@@ -481,7 +484,7 @@ void setMaxNormDeviation(float value) {
  *
  * @return Minimum factor
  */
-float getMinimumKpTrustFactor(void) {
+float getMinimumKpTrustFactor() {
     float min_factor = 0.0F;
 
     if (xSemaphoreTake(angles_mutex, pdMS_TO_TICKS(kMutexMS)) == pdTRUE) {
@@ -566,7 +569,7 @@ static void taskIMU(void* argument) {
  * @retval 3 Error while running the accelerometer self-test
  * @retval 4 Error while running the gyroscope self-test
  */
-static ErrorCode stateStartup(void) {
+static ErrorCode stateStartup() {
     task_notifiable = false;
 
     vTaskDelay(pdMS_TO_TICKS(kStartupTimeMS));
@@ -613,7 +616,7 @@ static ErrorCode stateStartup(void) {
  * @retval 2 Error while writing the IMU configuration
  * @retval 3 Error while ingoring samples after configuration
  */
-static ErrorCode stateConfiguring(void) {
+static ErrorCode stateConfiguring() {
     //run the IMU initial configuration (e.g. power-after-reset procedure)
     result = IMUinitialise();
     EXIT_ON_ERROR(result, kstateConfiguring, 1)
@@ -642,7 +645,7 @@ static ErrorCode stateConfiguring(void) {
  * @retval 0 Success
  * @retval 1 Error while waiting for a sample 
  */
-static ErrorCode ignoreSamples(void) {
+static ErrorCode ignoreSamples() {
     uint8_t remaining = getNbSamplesToIgnore();
     while (remaining) {
         //wait for a notification indicating a sample is ready
@@ -667,10 +670,10 @@ static ErrorCode ignoreSamples(void) {
  * @retval 2 Error while getting the latest IMU sample
  * @retval 3 Could not take the angles mutex
  */
-static ErrorCode stateMeasuring(void) {
+static ErrorCode stateMeasuring() {
     //wait for measurements to be ready
     if (ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(kTimeoutMS)) == pdFALSE) {
-        return (createErrorCode(kStateMeasuring, 1, kErrorCritical));
+        return createErrorCode(kStateMeasuring, 1, kErrorCritical);
     }
 
     //get the latest sample

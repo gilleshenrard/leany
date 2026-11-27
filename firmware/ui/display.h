@@ -40,6 +40,6 @@ ErrorCode printRectangle(Pixel* buffer, size_t buffer_size, const Area* area, Co
 ErrorCode printIcon(Icon icon, uint8_t x_left_px, uint8_t y_top_px, ColourBigEndian foreground_colour);
 ErrorCode printBatteryIndicator(const BatteryStatus* status, BatteryIndicator* indicator);
 ErrorCode printStatusBar(bool holding_status, bool zeroing_status, uint8_t screen_width_px);
-BatteryIndicator* getBatteryIndicator(void);
+BatteryIndicator* getBatteryIndicator();
 
 #endif  //UI_DISPLAY_H

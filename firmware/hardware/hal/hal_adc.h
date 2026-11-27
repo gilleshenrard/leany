@@ -27,10 +27,10 @@ typedef enum : uint8_t {
     kADC1nbChannels              ///< Number of ADC channels implemented
 } ADC1channel;
 
-void ADCinterruptTriggered(void);
-void initialiseHALadc(void);
+void ADCinterruptTriggered();
+void initialiseHALadc();
 bool requestADCmeasurement(ADCdevice device);
 bool getADCvalue(ADCdevice device, uint8_t channel, uint16_t* value);
-void runADCstateMachine(void);
+void runADCstateMachine();
 
 #endif

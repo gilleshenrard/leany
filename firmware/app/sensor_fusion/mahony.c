@@ -123,7 +123,6 @@ void resetMahonyFilter(MahonyContext* context) {
  * @retval false Filter not updated due to error
  */
 bool updateMahonyFilter(MahonyContext* context, const IMUsample* sample) {
-    //if no pointer provided, exit
     if (!context || !sample) {
         return false;
     }
@@ -137,9 +136,11 @@ bool updateMahonyFilter(MahonyContext* context, const IMUsample* sample) {
     }
 
     //normalise accelerometer vectors to unit length, to avoid drift
-    float normalised_accelerometer[kNBaxis] = {[kXaxis] = sample->accelerometer_g[kXaxis],
-                                               [kYaxis] = sample->accelerometer_g[kYaxis],
-                                               [kZaxis] = sample->accelerometer_g[kZaxis]};
+    float normalised_accelerometer[kNBaxis] = {
+        [kXaxis] = sample->accelerometer_g[kXaxis],
+        [kYaxis] = sample->accelerometer_g[kYaxis],
+        [kZaxis] = sample->accelerometer_g[kZaxis],
+    };
     const float acceleration_norm = normaliseArray(normalised_accelerometer);
     context->state.norm_abs_deviation = absoluteValue(acceleration_norm - 1.0F);
     if (!normValid(context, acceleration_norm)) {
@@ -149,7 +150,6 @@ bool updateMahonyFilter(MahonyContext* context, const IMUsample* sample) {
     //estimate the current body frame gravity vectors from the current orientation quaternion
     float body_estimates[kNBaxis];
     estimateOrientation(&context->attitude, body_estimates);
-
     applyTrustToCoefficients(context, normalised_accelerometer, body_estimates);
 
     //compute the error rotation vectors, which will be used to realign the estimations to the measured vectors
@@ -201,8 +201,8 @@ float angleAlongAxis(const Quaternion* attitude, Axis axis) {
 
     switch (axis) {
         case kXaxis:  //roll
-            return atan2f((twice((attitude->q0 * attitude->q1) + (attitude->q2 * attitude->q3))),
-                          1.0F - (twice((attitude->q1 * attitude->q1) + (attitude->q2 * attitude->q2))));
+            return atan2f(twice((attitude->q0 * attitude->q1) + (attitude->q2 * attitude->q3)),
+                          1.0F - twice((attitude->q1 * attitude->q1) + (attitude->q2 * attitude->q2)));
 
         case kYaxis:  //pitch
             raw_sine = twice((attitude->q1 * attitude->q3) - (attitude->q0 * attitude->q2));
@@ -430,7 +430,8 @@ static void integrateGyroQuaternion(Quaternion* current_attitude, const float co
         .q0 = half((-q1 * corrected_gyro[kXaxis]) - (q2 * corrected_gyro[kYaxis]) - (q3 * corrected_gyro[kZaxis])),
         .q1 = half((q0 * corrected_gyro[kXaxis]) + (q2 * corrected_gyro[kZaxis]) - (q3 * corrected_gyro[kYaxis])),
         .q2 = half((q0 * corrected_gyro[kYaxis]) - (q1 * corrected_gyro[kZaxis]) + (q3 * corrected_gyro[kXaxis])),
-        .q3 = half((q0 * corrected_gyro[kZaxis]) + (q1 * corrected_gyro[kYaxis]) - (q2 * corrected_gyro[kXaxis]))};
+        .q3 = half((q0 * corrected_gyro[kZaxis]) + (q1 * corrected_gyro[kYaxis]) - (q2 * corrected_gyro[kXaxis])),
+    };
 
     //integrate the current quaternion with the change rate
     current_attitude->q0 += (rate_of_change.q0 * timedelta_seconds);

@@ -23,14 +23,14 @@ _Static_assert((sizeof(TickType_t) == sizeof(uint32_t)), "Ticktype_t mismaches u
  *
  * @return System tick
  */
-uint32_t getCurrentTick(void) { return (uint32_t)xTaskGetTickCount(); }
+uint32_t getCurrentTick() { return (uint32_t)xTaskGetTickCount(); }
 
 /**
  * Get the current system tick, in an ISR-safe way
  *
  * @return System tick
  */
-uint32_t getCurrentTickISR(void) { return (uint32_t)xTaskGetTickCountFromISR(); }
+uint32_t getCurrentTickISR() { return (uint32_t)xTaskGetTickCountFromISR(); }
 
 /**
  * Check if a timeout in [ms] has occurred
@@ -66,7 +66,7 @@ bool systickTimeout(uint32_t start_tick, uint32_t timeout_ms) {
  * @note   HAL_Delay() is safe here because HAL_Init() has already configured
  *         the SysTick on the internal HSI clock.
  */
-void primeHSEOscillator(void) {
+void primeHSEOscillator() {
     const uint32_t startup_delay_ms = 100U;
 
     LL_RCC_HSE_Enable();

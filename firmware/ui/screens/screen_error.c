@@ -71,12 +71,18 @@ static ColourBigEndian colour_matchings[kNbColourMatchings] =  ///< Colours assi
 static AnimatedBar bars[kNbAnimatedBars] =  ///< Bars of the animation
     {
 
-        {.area = {.x0 = 58U, .y0 = 103U, .x1 = 69U, .y1 = 105U},  // NOLINT (cppcoreguidelines-avoid-magic-numbers)
-         .level = 1},
-        {.area = {.x0 = 74U, .y0 = 103U, .x1 = 85U, .y1 = 105U},  // NOLINT (cppcoreguidelines-avoid-magic-numbers)
-         .level = 2},
-        {.area = {.x0 = 90U, .y0 = 103U, .x1 = 101U, .y1 = 105U},  // NOLINT (cppcoreguidelines-avoid-magic-numbers)
-         .level = 3},
+        {
+            .area = {.x0 = 58U, .y0 = 103U, .x1 = 69U, .y1 = 105U},  // NOLINT (cppcoreguidelines-avoid-magic-numbers)
+            .level = 1,
+        },
+        {
+            .area = {.x0 = 74U, .y0 = 103U, .x1 = 85U, .y1 = 105U},  // NOLINT (cppcoreguidelines-avoid-magic-numbers)
+            .level = 2,
+        },
+        {
+            .area = {.x0 = 90U, .y0 = 103U, .x1 = 101U, .y1 = 105U},  // NOLINT (cppcoreguidelines-avoid-magic-numbers)
+            .level = 3,
+        },
 };
 
 /********************************************************************************************************************************************/
@@ -127,7 +133,7 @@ ErrorCode setupErrorScreen(const ErrorCode* error) {
  * @retval 0 Success
  * @retval 1 Error while printing a bar on screen
  */
-ErrorCode updateErrorAnimation(void) {
+ErrorCode updateErrorAnimation() {
     //if refresh period not elapsed yet, exit
     if (!systickTimeout(latest_update_tick, kAnimationRefreshPeriod_ms)) {
         return kSuccessCode;

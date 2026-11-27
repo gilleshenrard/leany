@@ -85,7 +85,7 @@ void outputString(OutputBuffer* output, const char* str, const ArgumentMetadata*
     }
 
     size_t output_len = getStringLength(str, kMaxFormatLength);
-    if ((metadata->precision.magnitude) && (output_len > metadata->precision.magnitude)) {
+    if (metadata->precision.magnitude && (output_len > metadata->precision.magnitude)) {
         output_len = metadata->precision.magnitude;
     }
 
@@ -158,7 +158,7 @@ void outputNumber(OutputBuffer* output, const char* result_string, size_t result
     }
 
     output->current_index = output_index_backup + padding_start_index;
-    const char padding_character = (char)((char)(metadata->zero_pad) ? '0' : ' ');
+    const char padding_character = (char)((char)metadata->zero_pad ? '0' : ' ');
     outputPadding(output, padding_character, padding_size);
 
     output->current_index = output_index_backup + string_start_index;

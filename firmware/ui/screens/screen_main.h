@@ -12,7 +12,7 @@
 #include "hardware_events.h"
 #include "orientation.h"
 
-ErrorCode setupMainScreen(void);
+ErrorCode setupMainScreen();
 ErrorCode treatMainScreenMessages(bool message_flags[kNbEvents]);
 ErrorCode changeLayoutOrientation(Orientation new_orientation);
 

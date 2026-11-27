@@ -67,8 +67,8 @@ typedef struct {
 //private functions
 static ErrorCode initialiseSections(Section sections_array[kNbSections]);
 static ErrorCode printSection(const Section* section, uint8_t index, uint8_t label_margin_px);
-static ErrorCode updateTemperature(void);
-static ErrorCode updateBatteryVoltage(void);
+static ErrorCode updateTemperature();
+static ErrorCode updateBatteryVoltage();
 
 //variables
 static Label system_info_label;                              ///< Label representing the battery percentage
@@ -88,7 +88,7 @@ static char battery_voltage[kMaxBatterySize + 1U];           ///< String holding
  * @retval 4 Error while initialising the sections
  * @retval 5 Error while updating the temperature
  */
-ErrorCode setupSystemScreen(void) {
+ErrorCode setupSystemScreen() {
     ErrorCode result;
 
     const uint8_t title_label_y =
@@ -111,7 +111,11 @@ ErrorCode setupSystemScreen(void) {
     EXIT_ON_ERROR(result, kSetup, 2)
 
     const Area top_line = {
-        .x0 = 0U, .y0 = (kTitleSectionHeightPx - 1U), .x1 = kDisplayHeight, .y1 = (kTitleSectionHeightPx - 1U)};
+        .x0 = 0U,
+        .y0 = (kTitleSectionHeightPx - 1U),
+        .x1 = kDisplayHeight,
+        .y1 = (kTitleSectionHeightPx - 1U),
+    };
     result = printRectangle(display_buffer, kFrameBufferSize, &top_line, kColourDecoration);
     EXIT_ON_ERROR(result, kSetup, 3)
 
@@ -178,18 +182,22 @@ static ErrorCode initialiseSections(Section sections_array[kNbSections]) {
         Section* section = &sections_array[index];
 
         //initialise the title label
-        section->title_label = (Label){.font = &kInterV_7pt_alpha_descriptor,
-                                       .width_px = label_width_px,
-                                       .x_left = label_margin_px,
-                                       .y_top = (uint8_t)(label_top + (uint8_t)(index * kSectionHeightPx)),
-                                       .alignment = kAlignmentLeft};
+        section->title_label = (Label){
+            .font = &kInterV_7pt_alpha_descriptor,
+            .width_px = label_width_px,
+            .x_left = label_margin_px,
+            .y_top = (uint8_t)(label_top + (uint8_t)(index * kSectionHeightPx)),
+            .alignment = kAlignmentLeft,
+        };
 
         //initialise the value label
-        section->value_label = (Label){.font = &kInterV_7pt_alpha_descriptor,
-                                       .width_px = label_width_px,
-                                       .x_left = (kDisplayHeight - label_width_px - label_margin_px),
-                                       .y_top = (uint8_t)(label_top + (uint8_t)(index * kSectionHeightPx)),
-                                       .alignment = kAlignmentRight};
+        section->value_label = (Label){
+            .font = &kInterV_7pt_alpha_descriptor,
+            .width_px = label_width_px,
+            .x_left = (kDisplayHeight - label_width_px - label_margin_px),
+            .y_top = (uint8_t)(label_top + (uint8_t)(index * kSectionHeightPx)),
+            .alignment = kAlignmentRight,
+        };
 
         ErrorCode result = printSection(section, index, label_margin_px);
         EXIT_ON_ERROR(result, kInitSections, index)
@@ -225,10 +233,12 @@ static ErrorCode printSection(const Section* section, uint8_t index, uint8_t lab
     }
 
     //initialise the separator
-    const Area separator = {.x0 = label_margin_px,
-                            .y0 = (uint8_t)(kTitleSectionHeightPx + ((index + 1U) * kSectionHeightPx) - (uint8_t)1U),
-                            .x1 = (uint8_t)(kDisplayHeight - label_margin_px),
-                            .y1 = (uint8_t)(kTitleSectionHeightPx + ((index + 1U) * kSectionHeightPx) - (uint8_t)1U)};
+    const Area separator = {
+        .x0 = label_margin_px,
+        .y0 = (uint8_t)(kTitleSectionHeightPx + ((index + 1U) * kSectionHeightPx) - (uint8_t)1U),
+        .x1 = (uint8_t)(kDisplayHeight - label_margin_px),
+        .y1 = (uint8_t)(kTitleSectionHeightPx + ((index + 1U) * kSectionHeightPx) - (uint8_t)1U),
+    };
 
     result = printRectangle(display_buffer, kFrameBufferSize, &separator, kColourDecoration);
     EXIT_ON_ERROR(result, kPrintSection, 3)
@@ -241,7 +251,7 @@ static ErrorCode printSection(const Section* section, uint8_t index, uint8_t lab
  *
  * @return printLabel return code
  */
-static ErrorCode updateTemperature(void) {
+static ErrorCode updateTemperature() {
     int32_t temperature = 0;
     (void)getInternalTemperatureCelsius(&temperature);
 
@@ -254,7 +264,7 @@ static ErrorCode updateTemperature(void) {
  *
  * @return printLabel return code
  */
-static ErrorCode updateBatteryVoltage(void) {
+static ErrorCode updateBatteryVoltage() {
     uint16_t voltage = 0;
     (void)getBatteryVoltageMv(&voltage);
 

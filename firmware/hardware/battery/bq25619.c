@@ -54,7 +54,7 @@ static I2C_TypeDef* i2c_handle = I2C1;  ///< I²C handle to use with all transmi
  * @retval 1 Error while reading the register
  * @retval 2 No ID could be retrieved
  */
-ErrorCode testBQ25619identifier(void) {
+ErrorCode testBQ25619identifier() {
     //attempt reading the chip ID a few times to confirm communication works properly
     uint32_t start_tick = getCurrentTick();
     uint8_t valid_tests_remaining = kNbChipIDtests;
@@ -85,7 +85,7 @@ ErrorCode testBQ25619identifier(void) {
  * @retval 0 Success
  * @retval 1 Error while sending the request
  */
-ErrorCode resetBQ25619(void) {
+ErrorCode resetBQ25619() {
     //reset the registers to their default value
     uint8_t reset = kREG_RESET;
     result = writeSharedI2CRegisters(i2c_handle, kDEFAULT_SLAVEADDR, kPART_INFO, &reset, 1);
@@ -100,9 +100,9 @@ ErrorCode resetBQ25619(void) {
  * @retval 0 Success
  * @retval 1 Error while writing a register
  */
-ErrorCode configureBQ25619(void) {
+ErrorCode configureBQ25619() {
     const uint8_t config_values[][2] = {
-        // NOLINTBEGIN(misc-redundant-expression,hicpp-signed-bitwise)
+        // NOLINTBEGIN(misc-redundant-expression,bugprone-signed-bitwise)
         // cppcheck-suppress-begin duplicateExpression
         {kINPUT_CUR_LIMIT, kDISABLE_HIZ | kTEMPERATURE_IGNORE | kENABLE_BATSNS | kINPUT_LIMIT_1_2A},
         // {kCHG_CONTROL0, kDISABLE_WATCHDOG | kDISABLE_PMID | kENABLE_CHARGE | kVSYS_MIN_3_5V},
@@ -112,7 +112,7 @@ ErrorCode configureBQ25619(void) {
         // {kCHG_CONTROL1, kENABLE_CHG_TERMINATION | kDISABLE_WATCHDOG_TIMER | kENABLE_CHG_SAFETY_TIMER | kSAFETY_10H},
         {kCHG_CONTROL2, kOVERVOLTAGE_THRESHOLD_6_4V | kINPUT_VOLTAGE_DPM_4_5V},
         // cppcheck-suppress-end duplicateExpression
-        // NOLINTEND(misc-redundant-expression,hicpp-signed-bitwise)
+        // NOLINTEND(misc-redundant-expression,bugprone-signed-bitwise)
     };
 
     // write the configuration registers
@@ -207,7 +207,7 @@ bool BQ25619Error(const ChargerStatus* status) {
  * @retval 1 Error while setting up BATFET while on VBUS
  * @retval 2 Error while turning BATFET OFF
  */
-ErrorCode disconnectBattery(void) {
+ErrorCode disconnectBattery() {
     uint8_t register_value = kDISABLE_BATFET_ON_VBUS;
     result = writeSharedI2CRegisters(i2c_handle, kDEFAULT_SLAVEADDR, kCHG_CONTROL3, &register_value, 1);
     EXIT_ON_ERROR(result, kDisconnectBattery, 1)

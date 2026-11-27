@@ -10,11 +10,11 @@
 #include "errorstack.h"
 #include "serial_command_types.h"
 
-void uartInterruptTriggered(void);
-void createSerialtask(void);
+void uartInterruptTriggered();
+void createSerialtask();
 bool popSerialCommand(SerialCommand* command_received);
 void setLogLevel(ErrorLevel level);
-ErrorLevel getLogLevel(void);
+ErrorLevel getLogLevel();
 
 #ifndef DOXYGEN_SHOULD_SKIP_THIS
 __attribute__((format(printf, 2, 3)))

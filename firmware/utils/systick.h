@@ -10,9 +10,9 @@
 
 #include <stdint.h>
 
-uint32_t getCurrentTick(void);
-uint32_t getCurrentTickISR(void);
+uint32_t getCurrentTick();
+uint32_t getCurrentTickISR();
 bool systickTimeout(uint32_t start_tick, uint32_t timeout_ms);
-void primeHSEOscillator(void);
+void primeHSEOscillator();
 
 #endif

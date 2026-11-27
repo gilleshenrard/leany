@@ -78,7 +78,7 @@ static ErrorLevel log_level = kErrorError;                      ///< Current min
 /**
  * Handle the reception of a character received via UART
  */
-void uartInterruptTriggered(void) {
+void uartInterruptTriggered() {
     //if inbound stream not created yet, exit
     if (!stream_inbound) {
         return;
@@ -95,7 +95,7 @@ void uartInterruptTriggered(void) {
 /**
  * Create the FreeRTOS serial communication task
  */
-void createSerialtask(void) {
+void createSerialtask() {
     // NOLINTBEGIN (hicpp-use-nullptr)
     static StackType_t inbound_task_stack[kStackSize_words];
     static StaticTask_t inbound_task_state;
@@ -204,7 +204,7 @@ void setLogLevel(ErrorLevel level) {
  *
  * @return Log level
  */
-ErrorLevel getLogLevel(void) { return log_level; }
+ErrorLevel getLogLevel() { return log_level; }
 
 /********************************************************************************************************************************************/
 /********************************************************************************************************************************************/

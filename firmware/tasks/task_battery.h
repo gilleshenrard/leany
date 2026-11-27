@@ -17,9 +17,9 @@ typedef struct {
     uint8_t charging;        ///< Flag indicating whether the battery is charging
 } BatteryStatus;
 
-ErrorCode createBatteryTask(void);
+ErrorCode createBatteryTask();
 ErrorCode getBatteryStatus(BatteryStatus* status);
 void setBatteryChargeStatus(bool status);
-ErrorCode turnSystemOff(void);
+ErrorCode turnSystemOff();
 bool getBatteryVoltageMv(uint16_t* voltage_mv);
 #endif

@@ -151,13 +151,16 @@ static constexpr float kAccelTemperatureBias = 0.0001F;
 //state variables
 static ErrorCode result;                                                  ///< Variables used to store error codes
 static Temperature temperature = {.current_celsius = kBASE_TEMPERATURE};  ///< Current temperature and biases
-static SPI spi_descriptor = {.handle = SPI1,
-                             .cs_port = IMU_CS_GPIO_Port,
-                             .pin = IMU_CS_Pin,
-                             .highest_register_number = kMAX_REGISTER,
-                             .read_mask = kLSM6_READ,
-                             .write_mask = kLSM6_WRITE,
-                             .read_dummy = false};  ///< Descriptor of the SPI port used
+static SPI spi_descriptor =                                               ///< Descriptor of the SPI port used
+    {
+        .handle = SPI1,
+        .cs_port = IMU_CS_GPIO_Port,
+        .pin = IMU_CS_Pin,
+        .highest_register_number = kMAX_REGISTER,
+        .read_mask = kLSM6_READ,
+        .write_mask = kLSM6_WRITE,
+        .read_dummy = false,
+};
 
 /********************************************************************************************************************************************/
 /********************************************************************************************************************************************/
@@ -169,7 +172,7 @@ static SPI spi_descriptor = {.handle = SPI1,
  * @retval 1 Error while reading the WHO_AM_I register
  * @retval 2 Incorrect device ID
  */
-ErrorCode IMUcheckDeviceID(void) {
+ErrorCode IMUcheckDeviceID() {
     uint8_t device_id = 0;
 
     LL_SPI_Enable(spi_descriptor.handle);
@@ -189,7 +192,7 @@ ErrorCode IMUcheckDeviceID(void) {
 
     //check the device ID
     if (device_id != kLSM6_WHOAMI) {
-        return (createErrorCode(kCheckDeviceID, 2, kErrorCritical));
+        return createErrorCode(kCheckDeviceID, 2, kErrorCritical);
     }
 
     return kSuccessCode;
@@ -201,7 +204,7 @@ ErrorCode IMUcheckDeviceID(void) {
  * @retval 0 Success
  * @retval 1 Error while requesting request
  */
-ErrorCode IMUsoftReset(void) {
+ErrorCode IMUsoftReset() {
     const SPIregister value = (kLSM6_SOFTWARE_RESET | kLSM6_INT_ACTIVE_LOW);  //NOLINT(hicpp-signed-bitwise)
     result = writeRegisters(&spi_descriptor, kCTRL3_C, &value, 1);
     EXIT_ON_ERROR(result, kResetting, 1)  // cppcheck-suppress unknownMacro
@@ -220,23 +223,25 @@ ErrorCode IMUsoftReset(void) {
  * @retval 5 Self-test results invalid
  * @retval 6 Error while disabling self-test
  */
-ErrorCode selfTestAccelerometer(void) {
+ErrorCode selfTestAccelerometer() {
     const uint8_t selftest_config_registers[kNbSelfTestRegisters][2] = {
-        // NOLINTBEGIN(misc-redundant-expression,hicpp-signed-bitwise)
+        // NOLINTBEGIN(misc-redundant-expression,bugprone-signed-bitwise)
         // cppcheck-suppress-begin duplicateExpression
         {kCTRL1_XL, kODR_XL_52HZ | kFS_XL_4G | kLPF2_XL_DISABLE},
         {kCTRL2_G, kGYR_POWER_DOWN},
-        {kCTRL3_C,
-         kLSM6_REBOOT_NORMAL | kLSM6_BDU_WAITBLOCK | kLSM6_INT_ACTIVE_HIGH | kLSM6_SPI_4WIRE | kLSM6_F_INC_AUTO},
+        {
+            kCTRL3_C,
+            (kLSM6_REBOOT_NORMAL | kLSM6_BDU_WAITBLOCK | kLSM6_INT_ACTIVE_HIGH | kLSM6_SPI_4WIRE | kLSM6_F_INC_AUTO),
+        },
         {kCTRL4_C, kGYR_SLEEP_DISABLE | kLSM6_DRDY_DISABLE | kLSM6_I2C_DISABLE | kGYR_LPF1_DISABLE},
         {kCTRL5_C, kGYR_SELFTEST_DISABLE | kAXL_SELFTEST_DISABLE},
         {kCTRL6_C, kLSM6_DEN_DISABLE | kAXL_HM_MODE},
         {kCTRL7_G, kGYR_HM_ENABLE | kGYR_HPF_DISABLE},
         {kCTRL8_XL, kAXL_NO_HP_FILTER | k6D_NO_LP_FILTER},
         {kCTRL9_XL, kAXL_DEN_DISABLE | kLSM6_I3C_ENABLE},
-        {kCTRL10_C, kLSM6_TIMESTAMP_DISABLE}
+        {kCTRL10_C, kLSM6_TIMESTAMP_DISABLE},
         // cppcheck-suppress-end duplicateExpression
-        // NOLINTEND(misc-redundant-expression,hicpp-signed-bitwise)
+        // NOLINTEND(misc-redundant-expression,bugprone-signed-bitwise)
     };
 
     //initialise and turn on sensor, then wait for a while
@@ -281,23 +286,25 @@ ErrorCode selfTestAccelerometer(void) {
  *
  * @retval 0 Success
  */
-ErrorCode selfTestGyroscope(void) {
+ErrorCode selfTestGyroscope() {
     const uint8_t selftest_config_registers[kNbSelfTestRegisters][2] = {
-        // NOLINTBEGIN(misc-redundant-expression,hicpp-signed-bitwise)
+        // NOLINTBEGIN(misc-redundant-expression,bugprone-signed-bitwise)
         // cppcheck-suppress-begin duplicateExpression
         {kCTRL1_XL, kAXL_POWER_DOWN},
         {kCTRL2_G, kGYR_ODR_208HZ | kGYR_FS_2000_DPS},
-        {kCTRL3_C,
-         kLSM6_REBOOT_NORMAL | kLSM6_BDU_WAITBLOCK | kLSM6_INT_ACTIVE_HIGH | kLSM6_SPI_4WIRE | kLSM6_F_INC_AUTO},
+        {
+            kCTRL3_C,
+            (kLSM6_REBOOT_NORMAL | kLSM6_BDU_WAITBLOCK | kLSM6_INT_ACTIVE_HIGH | kLSM6_SPI_4WIRE | kLSM6_F_INC_AUTO),
+        },
         {kCTRL4_C, kGYR_SLEEP_DISABLE | kLSM6_DRDY_DISABLE | kLSM6_I2C_DISABLE | kGYR_LPF1_DISABLE},
         {kCTRL5_C, kGYR_SELFTEST_DISABLE | kAXL_SELFTEST_DISABLE},
         {kCTRL6_C, kLSM6_DEN_DISABLE | kAXL_HM_MODE},
         {kCTRL7_G, kGYR_HM_ENABLE | kGYR_HPF_DISABLE},
         {kCTRL8_XL, kAXL_NO_HP_FILTER | k6D_NO_LP_FILTER},
         {kCTRL9_XL, kAXL_DEN_DISABLE | kLSM6_I3C_ENABLE},
-        {kCTRL10_C, kLSM6_TIMESTAMP_DISABLE}
+        {kCTRL10_C, kLSM6_TIMESTAMP_DISABLE},
         // cppcheck-suppress-end duplicateExpression
-        // NOLINTEND(misc-redundant-expression,hicpp-signed-bitwise)
+        // NOLINTEND(misc-redundant-expression,bugprone-signed-bitwise)
     };
 
     //initialise and turn on sensor, then wait for a while
@@ -342,7 +349,7 @@ ErrorCode selfTestGyroscope(void) {
  *
  * @return Success
  */
-ErrorCode IMUinitialise(void) { return kSuccessCode; }
+ErrorCode IMUinitialise() { return kSuccessCode; }
 
 /**
  * Write the LSM6 config
@@ -350,9 +357,9 @@ ErrorCode IMUinitialise(void) { return kSuccessCode; }
  * @retval 0 Success
  * @retval 1 Error while writing a register
  */
-ErrorCode IMUconfigure(void) {
+ErrorCode IMUconfigure() {
     const uint8_t configuration_array[][2] = {
-        // NOLINTBEGIN(misc-redundant-expression,hicpp-signed-bitwise)
+        // NOLINTBEGIN(misc-redundant-expression,bugprone-signed-bitwise)
         // cppcheck-suppress-begin duplicateExpression
         {kFIFO_CTRL4, kFIFO_MODE_BYPASS},
         {kINT1_CTRL, kINT1_AXL_DATA_RDY},
@@ -366,7 +373,7 @@ ErrorCode IMUconfigure(void) {
         {kCTRL9_XL, kAXL_DEN_DISABLE | kLSM6_I3C_DISABLE},
         {kCTRL10_C, kLSM6_TIMESTAMP_ENABLE},
         // cppcheck-suppress-end duplicateExpression
-        // NOLINTEND(misc-redundant-expression,hicpp-signed-bitwise)
+        // NOLINTEND(misc-redundant-expression,bugprone-signed-bitwise)
     };
 
     //write all registers values from the initialisation array
@@ -423,10 +430,9 @@ ErrorCode IMUgetSample(IMUsample* sample) {
     //convert the gyroscope and accelerometer LSB values to rad/s and G
     for (uint8_t axis = 0; axis < kNBaxis; axis++) {
         sample->gyroscope_radps[axis] =
-            ((float)(lsb_values.values16bits[axis + 1U]) * temperature.gyro_scaled_sensitivity) - temperature.gyro_bias;
+            ((float)lsb_values.values16bits[axis + 1U] * temperature.gyro_scaled_sensitivity) - temperature.gyro_bias;
         sample->accelerometer_g[axis] =
-            ((float)(lsb_values.values16bits[axis + 4U]) * temperature.accel_scaled_sensitivity) -
-            temperature.accel_bias;
+            ((float)lsb_values.values16bits[axis + 4U] * temperature.accel_scaled_sensitivity) - temperature.accel_bias;
     }
 
     return kSuccessCode;
@@ -438,7 +444,7 @@ ErrorCode IMUgetSample(IMUsample* sample) {
  *
  * @return Number of samples to ignore 
  */
-uint8_t getNbSamplesToIgnore(void) { return 2U; }
+uint8_t getNbSamplesToIgnore() { return 2U; }
 
 /********************************************************************************************************************************************/
 /********************************************************************************************************************************************/

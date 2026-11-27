@@ -72,7 +72,7 @@ static uint8_t parameter_index = 0;                ///< Index of the current cha
 /**
  * Reset the SCPI parser state
  */
-void resetSCPIparser(void) {
+void resetSCPIparser() {
     buffer_index = 0;
     parameter_index = 0;
     current_node = getRootNode();

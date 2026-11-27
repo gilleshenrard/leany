@@ -71,10 +71,10 @@ typedef enum : uint8_t {
 
 //state machine functions
 static void taskBatteryManagement(void* argument);
-static ErrorCode stateStartup(void);
-static ErrorCode stateConfiguring(void);
-static ErrorCode stateIdle(void);
-static void updateBatteryVoltage(void);
+static ErrorCode stateStartup();
+static ErrorCode stateConfiguring();
+static ErrorCode stateIdle();
+static void updateBatteryVoltage();
 static uint16_t adcToBatteryVoltage_mV(uint16_t adc_raw, uint32_t adc_vref_mv);
 static void averageBatteryVoltageMv(uint32_t new_voltage_mv);
 static uint8_t batteryVoltageToPercent(uint32_t voltage_mv);
@@ -142,7 +142,7 @@ static uint16_t battery_voltage_mv = 0;                          ///< Current ba
  *
  * @return Success
  */
-ErrorCode createBatteryTask(void) {
+ErrorCode createBatteryTask() {
     // NOLINTBEGIN (hicpp-use-nullptr)
     static StaticSemaphore_t battery_mutex_state = {0};  ///< battery mutex state variables
     // NOLINTEND
@@ -177,8 +177,10 @@ ErrorCode getBatteryStatus(BatteryStatus* status) {
         return createErrorCode(1, 2, kErrorError);
     }
 
-    *status = (BatteryStatus){.level_percents = battery_percentage,
-                              .charging = (battery_charging || isBQ25619charging(&current_battery_status))};
+    *status = (BatteryStatus){
+        .level_percents = battery_percentage,
+        .charging = (battery_charging || isBQ25619charging(&current_battery_status)),
+    };
     xSemaphoreGive(battery_mutex);
     return kSuccessCode;
 }
@@ -199,7 +201,7 @@ void setBatteryChargeStatus(bool status) {
  *
  * @return disconnectBattery() code
  */
-ErrorCode turnSystemOff(void) { return disconnectBattery(); }
+ErrorCode turnSystemOff() { return disconnectBattery(); }
 
 /**
  * Get the latest measured battery voltage
@@ -271,7 +273,7 @@ static void taskBatteryManagement(void* argument) {
  * @retval 2 Invalid chip ID
  * @retval 3 Error while resetting the registers to default
  */
-static ErrorCode stateStartup(void) {
+static ErrorCode stateStartup() {
     result = testBQ25619identifier();
     EXIT_ON_ERROR(result, kStateStartup, 1)
 
@@ -294,7 +296,7 @@ static ErrorCode stateStartup(void) {
  * @retval 0 Success
  * @retval 1 Error while writing a configuration register
  */
-static ErrorCode stateConfiguring(void) {
+static ErrorCode stateConfiguring() {
     for (uint8_t attempt = 0; attempt < kNbRetries; attempt++) {
         result = configureBQ25619();
         if (getDeepestError(result) != kErrorAcknowledgeFailure) {
@@ -312,7 +314,7 @@ static ErrorCode stateConfiguring(void) {
  * @retval 1 Error while reading the status
  * @retval 2 Error while re-reading the status
  */
-static ErrorCode stateIdle(void) {
+static ErrorCode stateIdle() {
     vTaskDelayUntil(&previous_tick, pdMS_TO_TICKS(kUpdatePeriodMS));
 
     ChargerStatus changes;
@@ -352,7 +354,7 @@ static ErrorCode stateIdle(void) {
 /**
  * Request a battery read on ADC
  */
-static void updateBatteryVoltage(void) {
+static void updateBatteryVoltage() {
     static uint8_t updating = 0;
 
     //check if it is time to update the battery percentage

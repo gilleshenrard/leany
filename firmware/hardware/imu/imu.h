@@ -19,28 +19,28 @@
  *
  * @return IMU-specific error code, 0 on success
  */
-extern ErrorCode IMUcheckDeviceID(void);
+extern ErrorCode IMUcheckDeviceID();
 
 /**
  * Request an IMU soft reset
  *
  * @return IMU-specific error code, 0 on success
  */
-extern ErrorCode IMUsoftReset(void);
+extern ErrorCode IMUsoftReset();
 
 /**
  * Process IMU-specific initialisation steps before configuration
  *
  * @return IMU-specific error code, 0 on success
  */
-extern ErrorCode IMUinitialise(void);
+extern ErrorCode IMUinitialise();
 
 /**
  * Write the configuration registers of the IMU
  *
  * @return IMU-specific error code, 0 on success
  */
-extern ErrorCode IMUconfigure(void);
+extern ErrorCode IMUconfigure();
 
 /**
  * @fn ErrorCode IMUgetSample(IMUsample* sample)
@@ -65,20 +65,20 @@ extern void IMUsetupTimebase(MahonyContext* filter_context);
  *
  * @return Self-test error code, 0 on success
  */
-extern ErrorCode selfTestAccelerometer(void);
+extern ErrorCode selfTestAccelerometer();
 
 /**
  * Run the gyroscope self-test procedure
  *
  * @return Self-test error code, 0 on success
  */
-extern ErrorCode selfTestGyroscope(void);
+extern ErrorCode selfTestGyroscope();
 
 /**
  * Get the number of samples to ignore after configuration
  *
  * @return Number of samples to ignore 
  */
-extern uint8_t getNbSamplesToIgnore(void);
+extern uint8_t getNbSamplesToIgnore();
 
 #endif

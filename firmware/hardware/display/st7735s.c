@@ -51,8 +51,8 @@ typedef struct {
 } Backporch;
 
 //state machine
-static ErrorCode restartScreen(void);
-static ErrorCode writeConfiguration(void);
+static ErrorCode restartScreen();
+static ErrorCode writeConfiguration();
 
 //State variables
 static ErrorCode result;                    ///< Buffer used to store function return codes
@@ -62,14 +62,19 @@ static constexpr Backporch kOffsets[] =     ///< default backporch offsets
         {1, 2},
 };
 static DMA dma_descriptor =  ///< Descriptor of the DMA channel used to send data to the display
-    {.dma = DMA1,
-     .channel = LL_DMA_CHANNEL_5,
-     .spi = {.handle = SPI2,
-             .cs_port = ST7735S_CS_GPIO_Port,
-             .pin = ST7735S_CS_Pin,
-             .data_command_port = ST7735S_DC_GPIO_Port,
-             .data_command_pin = ST7735S_DC_Pin,
-             .highest_register_number = kVCOM4L}};
+    {
+        .dma = DMA1,
+        .channel = LL_DMA_CHANNEL_5,
+        .spi =
+            {
+                .handle = SPI2,
+                .cs_port = ST7735S_CS_GPIO_Port,
+                .pin = ST7735S_CS_Pin,
+                .data_command_port = ST7735S_DC_GPIO_Port,
+                .data_command_pin = ST7735S_DC_Pin,
+                .highest_register_number = kVCOM4L,
+            },
+};
 
 /********************************************************************************************************************************************/
 /********************************************************************************************************************************************/
@@ -88,14 +93,22 @@ static DMA dma_descriptor =  ///< Descriptor of the DMA channel used to send dat
 //NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
 ErrorCode setWindow(uint8_t x_start, uint8_t y_start, uint8_t width, uint8_t height) {
     //set the data window columns count
-    const uint8_t columns[4] = {0, (uint8_t)(x_start + kOffsets[0].x_offset_px), 0,
-                                (uint8_t)(x_start + kOffsets[0].x_offset_px + width - (uint8_t)1U)};
+    const uint8_t columns[4] = {
+        0,
+        (uint8_t)(x_start + kOffsets[0].x_offset_px),
+        0,
+        (uint8_t)(x_start + kOffsets[0].x_offset_px + width - (uint8_t)1U),
+    };
     result = writeRegisters(&dma_descriptor.spi, kCASET, columns, 4);
     EXIT_ON_ERROR(result, kSetWindow, 1)
 
     //set the data window rows count
-    const uint8_t rows[4] = {0, (uint8_t)(y_start + kOffsets[0].y_offset_px), 0,
-                             (uint8_t)(y_start + kOffsets[0].y_offset_px + height - (uint8_t)1U)};
+    const uint8_t rows[4] = {
+        0,
+        (uint8_t)(y_start + kOffsets[0].y_offset_px),
+        0,
+        (uint8_t)(y_start + kOffsets[0].y_offset_px + height - (uint8_t)1U),
+    };
     result = writeRegisters(&dma_descriptor.spi, kRASET, rows, 4);
     EXIT_ON_ERROR(result, kSetWindow, 2)
 
@@ -127,7 +140,7 @@ ErrorCode st7735sSetOrientation(Orientation orientation) {
 /**
  * @brief Turn the display TFT backlight ON
  */
-void turnBacklightON(void) { LL_GPIO_ResetOutputPin(ST7735S_BL_GPIO_Port, ST7735S_BL_Pin); }
+void turnBacklightON() { LL_GPIO_ResetOutputPin(ST7735S_BL_GPIO_Port, ST7735S_BL_Pin); }
 
 /**
  * Attach a FreeRTOS UI task to the screen
@@ -144,7 +157,7 @@ void attachUItask(TaskHandle_t handle) { dma_descriptor.task = handle; }
  * @retval 1 Error while restarting the display
  * @retval 2 Error while writing the configuration
  */
-ErrorCode configureST7735S(void) {
+ErrorCode configureST7735S() {
     //make sure to disable ST7735S SPI communication
     LL_SPI_Enable(dma_descriptor.spi.handle);
 
@@ -164,7 +177,7 @@ ErrorCode configureST7735S(void) {
  * @retval 1 Error while transmitting the software reset command
  * @retval 2 Error while transmitting the sleep out command
  */
-static ErrorCode restartScreen(void) {
+static ErrorCode restartScreen() {
     static constexpr uint8_t kResetDelayMS = 150U;     ///< Number of milliseconds to wait after reset
     static constexpr uint8_t kSleepoutDelayMS = 255U;  ///< Number of milliseconds to wait sleep out
 
@@ -193,7 +206,7 @@ static ErrorCode restartScreen(void) {
  * @retval 1 Error while sending a command
  * @retval 2 Error while setting the screen orientation
  */
-static ErrorCode writeConfiguration(void) {
+static ErrorCode writeConfiguration() {
     //execute all configuration commands
 
     for (uint8_t command = 0; command < kST7735nbCommands; command++) {

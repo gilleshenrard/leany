@@ -33,9 +33,9 @@ typedef struct TypeArea {
 
 ErrorCode st7735sSetOrientation(Orientation orientation);
 void attachUItask(TaskHandle_t handle);
-ErrorCode configureST7735S(void);
+ErrorCode configureST7735S();
 ErrorCode setWindow(uint8_t x_start, uint8_t y_start, uint8_t width, uint8_t height);
-void turnBacklightON(void);
+void turnBacklightON();
 ErrorCode sendScreenData(const uint16_t data[], size_t nb_bytes, size_t max_bytes, const Area* screen_area);
 
 extern uint16_t display_buffer[kFrameBufferSize];

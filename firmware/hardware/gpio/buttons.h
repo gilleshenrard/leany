@@ -9,6 +9,6 @@
 #define INC_BUTTONS_H
 #include "errorstack.h"
 
-ErrorCode runButtonsStateMachine(void);
+ErrorCode runButtonsStateMachine();
 
 #endif

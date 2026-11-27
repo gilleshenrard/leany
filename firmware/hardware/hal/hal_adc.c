@@ -50,8 +50,8 @@ typedef struct {
 typedef uint8_t RequestIDType;  ///< Type of a request ID
 
 //state functions
-static void stateIdle(void);
-static void stateAcquiring(void);
+static void stateIdle();
+static void stateAcquiring();
 
 //state variables
 static volatile SemaphoreHandle_t adcdone_binsemaphore =
@@ -68,12 +68,15 @@ static uint16_t dma1_latest_values[kADC1nbChannels] = {0};  ///< Buffer of the l
 static uint16_t dma1_update_values[kADC1nbChannels] = {0};  ///< Buffer of the copy of values read by DMA1
 static ADCmapping devices[kADCnbDevices] =                  ///< ADC device mappings
     {
-        [kADC1] = {.dma_handle = DMA1,
-                   .adc_handle = ADC1,
-                   .dma_channel = LL_DMA_CHANNEL_1,
-                   .nb_channels = kADC1nbChannels,
-                   .update_values = dma1_update_values,
-                   .latest_values = dma1_latest_values},
+        [kADC1] =
+            {
+                .dma_handle = DMA1,
+                .adc_handle = ADC1,
+                .dma_channel = LL_DMA_CHANNEL_1,
+                .nb_channels = kADC1nbChannels,
+                .update_values = dma1_update_values,
+                .latest_values = dma1_latest_values,
+            },
 };
 
 /********************************************************************************************************************************************/
@@ -82,7 +85,7 @@ static ADCmapping devices[kADCnbDevices] =                  ///< ADC device mapp
 /**
  * React to an ADC interrupt
  */
-void ADCinterruptTriggered(void) {
+void ADCinterruptTriggered() {
     //semaphore not created yet
     if (!adcdone_binsemaphore) {
         return;
@@ -98,7 +101,7 @@ void ADCinterruptTriggered(void) {
 /**
  * Initialise the HAL ADC elements, and enable ADC and its interrupt
  */
-void initialiseHALadc(void) {
+void initialiseHALadc() {
     //create the ADC-done binary semaphore
     adcdone_binsemaphore = xSemaphoreCreateBinaryStatic(&adcdone_binsemaphore_state);
     configASSERT(adcdone_binsemaphore);
@@ -180,7 +183,7 @@ bool getADCvalue(ADCdevice device, uint8_t channel, uint16_t* value) {
 /**
  * Run the current ADC state
  */
-void runADCstateMachine(void) {
+void runADCstateMachine() {
     switch (state) {
         case kStateIdle:
             stateIdle();
@@ -201,7 +204,7 @@ void runADCstateMachine(void) {
 /**
  * State in which a request is pulled from the queue
  */
-static void stateIdle(void) {
+static void stateIdle() {
     //pull a request from the request queue
     if (xQueueReceive(adc_queue, &latest_request, kNoWait) == pdFALSE) {
         return;
@@ -233,7 +236,7 @@ static void stateIdle(void) {
 /**
  * State in which the current request is treated
  */
-static void stateAcquiring(void) {
+static void stateAcquiring() {
     //if too long, abort
     if (systickTimeout(last_tick, kADCtimeoutMs)) {
         LL_DMA_DisableChannel(devices[latest_request].dma_handle, devices[latest_request].dma_channel);

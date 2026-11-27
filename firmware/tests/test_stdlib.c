@@ -19,29 +19,29 @@ enum : uint8_t {
     kStringBufferSize = 16U,  ///< Size of the output string buffer in bytes
 };
 
-static void test_null_pointer_guards(void);
-static void test_context_initialisation(void);
-static void test_string_without_arguments(void);
-static void test_double_percents(void);
-static void test_arguments_evaluation(void);
-static void test_arguments_width(void);
-static void test_unimplemented_type_specifier(void);
-static void test_signed_integer_output(void);
-static void test_unsigned_integer_output(void);
-static void test_hexa_integer_output(void);
-static void test_string_output(void);
-static void test_char_output(void);
-static void test_pointer_output(void);
-static void test_float_output(void);
-static void test_string_to_float(void);
-static void test_string_to_decimal_integer(void);
-static void test_string_to_hexadecimal_integer(void);
-static void test_tolower_ascii(void);
-static void test_get_string_length(void);
-static void test_compare_string(void);
-static void test_multiple_arguments(void);
-static void test_flag_sanitisation_for_unsupported_conversions(void);
-static void test_length_modifiers(void);
+static void test_null_pointer_guards();
+static void test_context_initialisation();
+static void test_string_without_arguments();
+static void test_double_percents();
+static void test_arguments_evaluation();
+static void test_arguments_width();
+static void test_unimplemented_type_specifier();
+static void test_signed_integer_output();
+static void test_unsigned_integer_output();
+static void test_hexa_integer_output();
+static void test_string_output();
+static void test_char_output();
+static void test_pointer_output();
+static void test_float_output();
+static void test_string_to_float();
+static void test_string_to_decimal_integer();
+static void test_string_to_hexadecimal_integer();
+static void test_tolower_ascii();
+static void test_get_string_length();
+static void test_compare_string();
+static void test_multiple_arguments();
+static void test_flag_sanitisation_for_unsupported_conversions();
+static void test_length_modifiers();
 
 static ParserContext parser_context;         ///< Parser context to use on all tests
 static char test_buffer[kStringBufferSize];  ///< String buffer to use as output on all tests
@@ -55,7 +55,7 @@ static char test_buffer[kStringBufferSize];  ///< String buffer to use as output
  *
  * @return UNITY_END result 
  */
-int main(void) {
+int main() {
     UNITY_BEGIN();
     RUN_TEST(test_null_pointer_guards);
     RUN_TEST(test_context_initialisation);
@@ -86,7 +86,7 @@ int main(void) {
 /**
  * Initialise the parser context to a clean, known state before each test.
  */
-void setUp(void) {
+void setUp() {
     // NOLINTNEXTLINE (clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling)
     memset(test_buffer, '\0', kStringBufferSize);
     (void)initialiseContext(&parser_context, test_buffer, kStringBufferSize);
@@ -95,7 +95,7 @@ void setUp(void) {
 /**
  * Free up the resources used during each test
  */
-void tearDown(void) {}
+void tearDown() {}
 
 /*********************************************************************************************************************************/
 // TEST FUNCTIONS
@@ -104,7 +104,7 @@ void tearDown(void) {}
 /**
  * Check initialiseContext() rejects a null context, a null output buffer, and a zero-size buffer
  */
-static void test_null_pointer_guards(void) {
+static void test_null_pointer_guards() {
     TEST_ASSERT_FALSE_MESSAGE(initialiseContext(nullptr, test_buffer, kStringBufferSize), "nullptr context failed");
     TEST_ASSERT_FALSE_MESSAGE(initialiseContext(&parser_context, nullptr, kStringBufferSize),
                               "nullptr output buffer failed");
@@ -114,7 +114,7 @@ static void test_null_pointer_guards(void) {
 /**
  * Check initialiseContext() resets a fully "poisoned" context back to its clean default state
  */
-static void test_context_initialisation(void) {
+static void test_context_initialisation() {
     parser_context = (ParserContext){
         // clang-format off
         .state = kStateParsingPrefix,
@@ -149,7 +149,7 @@ static void test_context_initialisation(void) {
  * Check plain characters (no '%' introducer) are copied verbatim, and that the output
  * is truncated once the destination buffer is full
  */
-static void test_string_without_arguments(void) {
+static void test_string_without_arguments() {
     const char testchar[kStringBufferSize] = "000000000000000";
     ParserResult result = kParserDone;
 
@@ -170,7 +170,7 @@ static void test_string_without_arguments(void) {
  * Check "%%" is collapsed to a single literal '%' in the output, and that a further
  * "%" after that correctly re-enters prefix parsing rather than being copied verbatim
  */
-static void test_double_percents(void) {
+static void test_double_percents() {
     (void)pushCharacter(&parser_context, '%', nullptr);
     (void)pushCharacter(&parser_context, '%', nullptr);
     (void)pushCharacter(&parser_context, 'd', nullptr);
@@ -187,7 +187,7 @@ static void test_double_percents(void) {
 /**
  * Check if argument modifier flags are properly set
  */
-static void test_arguments_evaluation(void) {
+static void test_arguments_evaluation() {
     (void)pushCharacter(&parser_context, '%', nullptr);
     TEST_ASSERT_EQUAL_UINT8_MESSAGE(kStateParsingPrefix, parser_context.state, "Invalid state");
 
@@ -222,7 +222,7 @@ static void test_arguments_evaluation(void) {
 /**
  * Check the format width modifiers and the overflow protection
  */
-static void test_arguments_width(void) {
+static void test_arguments_width() {
     (void)pushCharacter(&parser_context, '%', nullptr);
 
     (void)pushCharacter(&parser_context, '5', nullptr);
@@ -241,7 +241,7 @@ static void test_arguments_width(void) {
 /**
  * Test the serialisation of an unimplemented type specifier
  */
-static void test_unimplemented_type_specifier(void) {
+static void test_unimplemented_type_specifier() {
     constexpr uint8_t buffer_size = 10U;
     char result[buffer_size];
 
@@ -256,7 +256,7 @@ static void test_unimplemented_type_specifier(void) {
 /**
  * Test the serialisation of a signed integer to a string
  */
-static void test_signed_integer_output(void) {
+static void test_signed_integer_output() {
     // NOLINTBEGIN (clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling, cppcoreguidelines-avoid-magic-numbers)
     constexpr uint8_t buffer_size = 10U;
     char result[buffer_size];
@@ -306,7 +306,7 @@ static void test_signed_integer_output(void) {
 /**
  * Test the serialisation of an unsigned integer to a string
  */
-static void test_unsigned_integer_output(void) {
+static void test_unsigned_integer_output() {
     // NOLINTBEGIN (clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling, cppcoreguidelines-avoid-magic-numbers)
     constexpr uint8_t buffer_size = 10U;
     char result[buffer_size];
@@ -355,7 +355,7 @@ static void test_unsigned_integer_output(void) {
 /**
  * Test the serialisation of an hexadecimal integer to a string
  */
-static void test_hexa_integer_output(void) {
+static void test_hexa_integer_output() {
     // NOLINTBEGIN (clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling, cppcoreguidelines-avoid-magic-numbers)
     constexpr uint8_t buffer_size = 10U;
     char result[buffer_size];
@@ -404,7 +404,7 @@ static void test_hexa_integer_output(void) {
 /**
  * Test the serialisation of a string with modifiers
  */
-static void test_string_output(void) {
+static void test_string_output() {
     // NOLINTBEGIN (clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling)
     constexpr uint8_t short_buffer_size = 10U;
     constexpr uint8_t long_buffer_size = 64U;
@@ -440,7 +440,7 @@ static void test_string_output(void) {
 /**
  * Test the serialisation of a character
  */
-static void test_char_output(void) {
+static void test_char_output() {
     // NOLINTBEGIN (clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling)
 
     constexpr uint8_t buffer_size = 10U;
@@ -468,7 +468,7 @@ static void test_char_output(void) {
 /**
  * Test the serialisation of a pointer as a 32-bits hexadecimal address
  */
-static void test_pointer_output(void) {
+static void test_pointer_output() {
     // NOLINTBEGIN (clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling)
     constexpr uint8_t buffer_size = 20U;
     char result[buffer_size];
@@ -500,7 +500,7 @@ static void test_pointer_output(void) {
 /**
  * Test the serialisation of a floating-point number
  */
-static void test_float_output(void) {
+static void test_float_output() {
     // #lizard forgives(length)
     // NOLINTBEGIN (clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling)
     constexpr uint8_t buffer_size = 20U;
@@ -571,7 +571,7 @@ static void test_float_output(void) {
 /**
  * Test the string to float conversion
  */
-static void test_string_to_float(void) {
+static void test_string_to_float() {
     // NOLINTBEGIN (cppcoreguidelines-avoid-magic-numbers)
     float result = custom_strtof("2.5");
     TEST_ASSERT_EQUAL_FLOAT(2.5F, result);
@@ -593,7 +593,7 @@ static void test_string_to_float(void) {
 /**
  * Test the string to decimal integer conversion
  */
-static void test_string_to_decimal_integer(void) {
+static void test_string_to_decimal_integer() {
     // NOLINTBEGIN (cppcoreguidelines-avoid-magic-numbers)
     uint32_t result = custom_strtoi("10");
     TEST_ASSERT_EQUAL_UINT32(10, result);
@@ -612,7 +612,7 @@ static void test_string_to_decimal_integer(void) {
 /**
  * Test the string to hexadecimal integer conversion
  */
-static void test_string_to_hexadecimal_integer(void) {
+static void test_string_to_hexadecimal_integer() {
     // NOLINTBEGIN (cppcoreguidelines-avoid-magic-numbers)
     uint32_t result = custom_strtoi_hexa("A");
     TEST_ASSERT_EQUAL_UINT32(0xA, result);
@@ -631,7 +631,7 @@ static void test_string_to_hexadecimal_integer(void) {
 /**
  * Test the lowering of the case of an ascii character
  */
-static void test_tolower_ascii(void) {
+static void test_tolower_ascii() {
     // NOLINTBEGIN (cppcoreguidelines-avoid-magic-numbers)
     char result = toLowerAscii('A');
     TEST_ASSERT_EQUAL_CHAR('a', result);
@@ -653,7 +653,7 @@ static void test_tolower_ascii(void) {
 /**
  * Test getting the length of a string, bounded by a maximum length
  */
-static void test_get_string_length(void) {
+static void test_get_string_length() {
     // NOLINTBEGIN (cppcoreguidelines-avoid-magic-numbers)
     TEST_ASSERT_EQUAL_size_t(0, getStringLength(nullptr, 10));
     TEST_ASSERT_EQUAL_size_t(0, getStringLength("", 10));
@@ -666,7 +666,7 @@ static void test_get_string_length(void) {
 /**
  * Test comparing two strings in a case-insensitive manner, bounded by their respective sizes
  */
-static void test_compare_string(void) {
+static void test_compare_string() {
     // NOLINTBEGIN (cppcoreguidelines-avoid-magic-numbers)
     TEST_ASSERT_EQUAL_INT8(0, compareString("hello", 5, "hello", 5));
     TEST_ASSERT_EQUAL_INT8(0, compareString("Hello", 5, "hello", 5));  // case-insensitive
@@ -694,7 +694,7 @@ static void test_compare_string(void) {
 /**
  * Test a full string with multiple arguments
  */
-static void test_multiple_arguments(void) {
+static void test_multiple_arguments() {
     // NOLINTBEGIN (clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling, cppcoreguidelines-avoid-magic-numbers)
 
     constexpr uint8_t long_buffer_size = 64U;
@@ -717,7 +717,7 @@ static void test_multiple_arguments(void) {
  * '0' on %p — are silently dropped rather than applied or rejected, and that this doesn't
  * disturb argument consumption for the rest of the format string
  */
-static void test_flag_sanitisation_for_unsupported_conversions(void) {
+static void test_flag_sanitisation_for_unsupported_conversions() {
 // NOLINTBEGIN (clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling, cppcoreguidelines-avoid-magic-numbers)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wformat"
@@ -764,7 +764,7 @@ static void test_flag_sanitisation_for_unsupported_conversions(void) {
 /**
  * Test the type length modifiers
  */
-static void test_length_modifiers(void) {
+static void test_length_modifiers() {
     const uint32_t test_uint = 0xAAAAAAAAU;
     constexpr uint8_t buffer_size = 20U;
     char result[buffer_size];

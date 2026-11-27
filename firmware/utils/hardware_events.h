@@ -31,10 +31,10 @@ typedef enum : uint8_t {
 } Event;
 // NOLINTEND (readability-enum-initial-value)
 
-void createHardwareEventsGroup(void);
+void createHardwareEventsGroup();
 void triggerHardwareEvent(Event event);
 void triggerHardwareEventFromISR(Event event);
 bool isHardwareEventTriggered(Event event);
 bool waitForHardwareEvents(TickType_t max_wait_time_ms);
-void clearHardwareEvents(void);
+void clearHardwareEvents();
 #endif

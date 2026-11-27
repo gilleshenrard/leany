@@ -9,6 +9,8 @@
 #include "shared_i2c.h"
 
 #include <FreeRTOS.h>
+#include <FreeRTOSConfig.h>
+#include <projdefs.h>
 #include <semphr.h>
 #include <stdint.h>
 #include <stm32f103xb.h>

@@ -29,7 +29,7 @@ static EffectState effect = kOFF;         ///< Current LED effect state
 /**
  * Initialise the RGB LED
  */
-void initialiseLED(void) {
+void initialiseLED() {
     LL_TIM_EnableCounter(TIM2);
 
     LL_TIM_CC_EnableChannel(TIM2, LL_TIM_CHANNEL_CH1);
@@ -40,7 +40,7 @@ void initialiseLED(void) {
 /**
  * Run the LED state machine
  */
-void runLEDstateMachine(void) {
+void runLEDstateMachine() {
     //only handle blinking for now
     if (effect != kBLINKING) {
         return;

@@ -45,5 +45,5 @@ typedef struct CommandNode {
     uint8_t nb_children;                 ///< Number of children nodes
 } Node;
 
-const Node* getRootNode(void);
+const Node* getRootNode();
 #endif

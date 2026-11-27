@@ -77,7 +77,7 @@ void vApplicationStackOverflowHook(TaskHandle_t xTask, signed char* pcTaskName);
 
 //utility tasks
 static void runDispatchertask(void* argument);
-static void transmitEventsToUI(void);
+static void transmitEventsToUI();
 static void handleZeroingEvent(const SerialCommand* command);
 static void handleZeroingCancelEvent(const SerialCommand* command);
 static void handleHoldingEvent(bool* holding, const SerialCommand* command);
@@ -85,12 +85,12 @@ static uint8_t handleSerialCommandEvent(SerialCommand* command);
 static void handleSerialReadCommandEvent(const SerialCommand* command);
 static void handleSerialWriteCommandEvent(const SerialCommand* command);
 static void handleBatteryStatusEvent(const SerialCommand* command);
-static ErrorCode dumpScpiCommandTree(void);
+static ErrorCode dumpScpiCommandTree();
 static ErrorCode sendScpiTreeLine(const Node* node, uint8_t depth);
 static ErrorCode formatIndentation(uint8_t depth, char out_buffer[kSCPImaxIndextation]);
 static bool setMonitoringEnabled(bool enabled);
 static bool setMonitoringPeriod(uint16_t period_ms);
-static void handleMonitoringCycleEvent(void);
+static void handleMonitoringCycleEvent();
 static void monitoringTimerCallback(TimerHandle_t timer_handle);
 
 //global variables
@@ -107,7 +107,7 @@ static constexpr uint16_t kStackSize_words = 600U;  ///< Amount of words in the 
  *
  * @return Success
  */
-ErrorCode createMessageDispatchertask(void) {
+ErrorCode createMessageDispatchertask() {
     // NOLINTBEGIN (hicpp-use-nullptr)
     static StackType_t task_stack[kStackSize_words] = {0};  // Buffer used as the task stack
     static StaticTask_t task_state = {0};                   // Task state variables
@@ -235,7 +235,7 @@ static void runDispatchertask(void* argument) {
  * Transfer all the triggered hardware events to the UI
  * @note If any issue occurs with the UI message queue, the event is lost
  */
-static void transmitEventsToUI(void) {
+static void transmitEventsToUI() {
     //transmit the triggered events to the UI
     for (uint8_t event = 0; event < kNbEvents; event++) {
         if ((event == kEventSerialCommand) || (event == kEventMonitoringCycle)) {
@@ -564,7 +564,7 @@ static void handleSerialWriteCommandEvent(const SerialCommand* command) {
  * @retval 2 Error while sending a tree node
  * @retval 3 Command tree is too deep
  */
-static ErrorCode dumpScpiCommandTree(void) {
+static ErrorCode dumpScpiCommandTree() {
     TraversalFrame traversal_stack[kSCPImaxTreeDepth];
     uint8_t stack_depth = 0U;
 
@@ -696,7 +696,7 @@ static bool setMonitoringPeriod(uint16_t period_ms) {
 /**
  * Handle a monitoring cycle request event
  */
-static void handleMonitoringCycleEvent(void) {
+static void handleMonitoringCycleEvent() {
     if (!isHardwareEventTriggered(kEventMonitoringCycle)) {
         return;
     }

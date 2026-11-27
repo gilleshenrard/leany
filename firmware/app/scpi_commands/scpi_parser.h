@@ -11,7 +11,7 @@
 
 #include "serial_command_types.h"
 
-void resetSCPIparser(void);
+void resetSCPIparser();
 bool pushSCPIcharacter(uint8_t new_char, SerialCommand* command_received);
 
 #endif
