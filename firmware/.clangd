@@ -3,11 +3,6 @@
 # SPDX-License-Identifier: MIT
 
 CompileFlags:
-    Remove: -fanalyzer
----
-If:
-  PathMatch: ".*(Middlewares|Drivers|Core)/.*"
+    Remove: [-fanalyzer]
 Diagnostics:
-  Suppress: ["*"]
-  ClangTidy:
-    Remove: ["*"]
+    Suppress: [format]

@@ -163,7 +163,8 @@ jobs:
               -quiet
               -p build/Debug/
               -extra-arg=--sysroot=${{ steps.arm-none-eabi-gcc-action.outputs.path }}/../arm-none-eabi
-              ".*(hardware|tasks|utils|tests|app|ui)/.*\\.(c|h|inc)$"
+              -exclude-header-filter ".*(Drivers|Middlewares|Core).*"
+              "^(?!.*/(Drivers|Middlewares|Core)/).*/firmware/.*\\.(c|h|inc)$"
 
       - name: Run CppCheck
         id: cppcheck
