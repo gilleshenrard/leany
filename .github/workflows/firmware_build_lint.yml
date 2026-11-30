@@ -29,6 +29,9 @@ jobs:
     name: Build the firmware on Linux
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}/firmware
 
     steps:
       - name: Checkout the repository
@@ -44,19 +47,16 @@ jobs:
           release: 'latest'
 
       - name: Configure CMake and build (Debug)
-        working-directory: ${{ github.workspace }}/firmware
         run:  |
               cmake --preset Debug
               cmake --build --preset Debug
 
       - name: Configure CMake and build (Release)
-        working-directory: ${{ github.workspace }}/firmware
         run:  |
               cmake --preset Release
               cmake --build --preset Release
 
       - name: Configure CMake and build (Unit-tests)
-        working-directory: ${{ github.workspace }}/firmware
         run:  |
               cmake --preset HOSTgcc
               cmake --build --preset Tests
@@ -82,6 +82,9 @@ jobs:
     runs-on: windows-latest
     needs: build-linux
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}/firmware
     env:
       MSYS_SYS: ucrt64
       MSYS_ENV: ucrt-x86_64
@@ -110,7 +113,6 @@ jobs:
           echo "${{ steps.setup-msys2.outputs.msys2-location }}/${{env.MSYS_SYS}}/bin" >> $env:GITHUB_PATH
 
       - name: Configure CMake and build (Debug)
-        working-directory: ${{ github.workspace }}/firmware
         run:  |
               cmake --preset Debug
               cmake --build --preset Debug
@@ -125,6 +127,10 @@ jobs:
       image: gilleshenrard/c-linters:latest
     timeout-minutes: 10
     needs: build-linux
+    defaults:
+      run:
+        working-directory: ${{ github.workspace }}/firmware
+
     steps:
       - name: Checkout the repository
         uses: actions/checkout@v7
@@ -148,7 +154,6 @@ jobs:
         run: ls -la ${{ steps.arm-none-eabi-gcc-action.outputs.path }}/../arm-none-eabi
 
       - name: Prepare lint project files
-        working-directory: ${{ github.workspace }}/firmware
         run: |
              sed -i 's/-fanalyzer//g; s/-fmax-errors=0//g' build/Debug/compile_commands.json
              sed -i "s,${{ github.workspace }}/firmware/,$PWD/,g" build/Debug/compile_commands.json
@@ -156,7 +161,6 @@ jobs:
 
       - name: run clang-tidy
         id: clang-tidy
-        working-directory: ${{ github.workspace }}/firmware
         continue-on-error: true
         run:  >
               run-clang-tidy
@@ -168,7 +172,6 @@ jobs:
 
       - name: Run CppCheck
         id: cppcheck
-        working-directory: ${{ github.workspace }}/firmware
         continue-on-error: true
         run:  >
               cppcheck
@@ -221,7 +224,6 @@ jobs:
       - name: Check Clang-format
         id: clang-format
         continue-on-error: true
-        working-directory: ${{ github.workspace }}/firmware
         run: |
           find . -type f \( -name '*.c' -o -name '*.h' -o -name '*.inc' \) -print > /tmp/clang-format-files.txt
           clang-format \
@@ -233,7 +235,6 @@ jobs:
 
       - name: Check Doxygen @file tags
         id: doxygen-tags
-        working-directory: ${{ github.workspace }}/firmware
         continue-on-error: true
         run: >
             python3 resources/check_doxygen_tags.py
@@ -259,7 +260,6 @@ jobs:
 
       - name : Run unit tests
         id : unit-tests
-        working-directory: ${{github.workspace}}/firmware
         continue-on-error: true
         run : |
               chmod +x build/HOSTgcc/tests/test_sensorfusion build/HOSTgcc/tests/test_stdlib
