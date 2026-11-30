@@ -208,18 +208,19 @@ jobs:
           -x "./Core/*"
           -x "./Drivers/*"
           -x "./Middlewares/*"
+          -x "./resources/*"
           .
 
       - name: Run Doxygen
         id: doxygen
         continue-on-error: true
-        run: doxygen firmware/Doxyfile
+        run: doxygen Doxyfile
 
       - name: Check enums and structs members documentation
         id: enum_struct_check
         continue-on-error: true
         run: |
-            python3 firmware/resources/check_enum_struct_members_doc.py firmware --ignore Core,Drivers,Middlewares
+            python3 check_enum_struct_members_doc.py . --ignore Core,Drivers,Middlewares
       
       - name: Check Clang-format
         id: clang-format
@@ -246,6 +247,7 @@ jobs:
 
       - name: REUSE - Open source Copyright and Licensing
         id: reuse
+        working-directory: .
         continue-on-error: true
         run: |
           reuse --include-submodules lint
