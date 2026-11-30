@@ -167,6 +167,7 @@
                 "--inconclusive",
                 "--inline-suppr",
                 "--check-level=exhaustive",
+                "--addon=resources/threadsafety.py",
                 "--checkers-report=/tmp/cppcheck-checkers.txt",
                 "--project=build/Debug/compile_commands.json",
                 "--cppcheck-build-dir=config-cppcheck-build-dir/",
@@ -176,7 +177,7 @@
                 "--suppress=*:Core/**",
                 "--suppress=*:Drivers/**",
                 "--suppress=*:Middlewares/**",
-                "-ibuild/"
+                "-i", { "value": "**/build/**", "quoting": "strong" },
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
@@ -221,17 +222,19 @@
             "label": "Run Lizard",
             "command": "lizard",
             "args": [
+                "-l", "c",
                 "-Tlength=60",
                 "-Tnloc=60",
                 "-Tparameter_count=5",
                 "-Tcyclomatic_complexity=10",
+                "-Tcognitive_complexity=10",
+                "-Ecognitive",
                 "-Eduplicate",
-                "hardware/",
-                "tasks/",
-                "utils/",
-                "app/",
-                "tests/",
-                "ui/"
+                "-x", { "value": "./Core/*", "quoting": "strong" },
+                "-x", { "value": "./Drivers/*", "quoting": "strong" },
+                "-x", { "value": "./Middlewares/*", "quoting": "strong" },
+                "-x", { "value": "./build/*", "quoting": "strong" },
+                "."
             ],
             "options": {
                 "cwd": "${workspaceFolder}"

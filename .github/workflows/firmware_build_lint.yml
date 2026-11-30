@@ -178,6 +178,7 @@ jobs:
               --inconclusive
               --inline-suppr
               --check-level=exhaustive
+              --addon=resources/threadsafety.py
               --error-exitcode=2
               --project=build/Debug/compile_commands.json
               --cppcheck-build-dir=/tmp/config-cppcheck-build-dir/
@@ -198,13 +199,13 @@ jobs:
           -Tnloc=60
           -Tparameter_count=5
           -Tcyclomatic_complexity=10
+          -Tcognitive_complexity=10
+          -Ecognitive
           -Eduplicate
-          firmware/hardware/
-          firmware/tasks/
-          firmware/utils/
-          firmware/app/
-          firmware/tests/
-          firmware/ui/
+          -x "./Core/*"
+          -x "./Drivers/*"
+          -x "./Middlewares/*"
+          .
 
       - name: Run Doxygen
         id: doxygen
