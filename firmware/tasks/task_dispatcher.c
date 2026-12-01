@@ -98,8 +98,8 @@ static SemaphoreHandle_t events_mutex = nullptr;    ///< Mutex used to protect e
 static ErrorCode last_error = {.dword = 0};         ///< Last error detected
 static TimerHandle_t monitoring_timer = nullptr;    ///< Timer which generates monitoring cycles events
 static constexpr uint16_t kStackSize_words = 600U;  ///< Amount of words in the task stack
-static StackType_t task_stack[kStackSize_words];    // Buffer used as the task stack
-static StaticTask_t task_state;                     // Task state variables
+static StackType_t task_stack[kStackSize_words];    ///< Buffer used as the task stack
+static StaticTask_t task_state;                     ///< Task state variables
 static StaticSemaphore_t events_mutex_state;        ///< UI mutex state variables
 static StaticTimer_t timer_state;                   ///< Monitoring timer state
 

@@ -48,6 +48,9 @@ typedef struct {
     float q3;  ///< Value which multiplies the unit vector along the Z axis
 } Quaternion;
 
+/**
+ * State of the Mahony filter
+ */
 typedef struct {
     float error_integrals[kNBaxis];  ///< Array containing the integrated errors
     float weighed_kp;                ///< PI filter proportional gain used in the filter after trust-weighing
@@ -72,7 +75,9 @@ typedef struct {
     float min_kp_trust_factor;   ///< Minimum trust level of kP
 } MahonyContext;
 
-/* Sample struct */
+/**
+ * IMU raw sample
+ */
 typedef struct {
     float accelerometer_g[kNBaxis];  ///< Accelerometer measurements in [G] (9.81 m/s²)
     float gyroscope_radps[kNBaxis];  ///< Gyroscope measurements in [rad/s]
