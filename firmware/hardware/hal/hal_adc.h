@@ -24,7 +24,7 @@ typedef enum : uint8_t {
     kADCchannelTemperature = 0,  ///< MCU internal temperature
     kADCchannelBattery,          ///< Battery voltage
     kADCchannelVrefInt,          ///< MCU VrefInt
-    kADC1nbChannels              ///< Number of ADC channels implemented
+    kADC1nbChannels,             ///< Number of ADC channels implemented
 } ADC1channel;
 
 void ADCinterruptTriggered();

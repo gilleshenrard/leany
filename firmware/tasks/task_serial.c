@@ -68,7 +68,6 @@ static TaskHandle_t outbound_task_handle = nullptr;             ///< handle of t
 static QueueHandle_t queue_outbound = nullptr;                  ///< handle of the outbound message queue
 static QueueHandle_t queue_commands = nullptr;                  ///< handle of the parsed commands queue
 static volatile StreamBufferHandle_t stream_inbound = nullptr;  ///< First stream of the dual-buffer reception
-static ErrorCode result;                                        ///< Variable used to store error codes
 static bool is_timed_out = false;                               ///< Variable used to test for timeouts
 static ErrorLevel log_level = kErrorError;                      ///< Current minimum error level logging will process
 
@@ -249,7 +248,7 @@ static void runOutboundTask(void* argument) {
             continue;
         }
 
-        result = serialSend(message, getStringLength(message, kOutboundSize));
+        (void)serialSend(message, getStringLength(message, kOutboundSize));
     }
 }
 

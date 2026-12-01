@@ -13,11 +13,11 @@
  * @brief Enumeration of the available display kOrientations
  */
 typedef enum : uint8_t {
-    kPortrait = 0,   ///< Portrait
-    kPortrait180,    ///< Portrait, rotated 180°
-    kLandscape,      ///< Landscape
-    kLandscape180,   ///< Landscape, rotated 180°
-    kNBorientations  ///< Number of available kOrientations
+    kPortrait = 0,    ///< Portrait
+    kPortrait180,     ///< Portrait, rotated 180°
+    kLandscape,       ///< Landscape
+    kLandscape180,    ///< Landscape, rotated 180°
+    kNBorientations,  ///< Number of available kOrientations
 } Orientation;
 
 #endif

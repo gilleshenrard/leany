@@ -124,7 +124,7 @@ enum : uint8_t {
     kLSM6_DISABLE_PG_RDWR = 0x00U,  ///< Disable read/write operations on embedded functions
 
     // Page selection register (0x02) values
-    kLSM6_PG_SELECT_DEFAULT = 0x01U  ///< Value of the 4 lower bits needed for correct operation
+    kLSM6_PG_SELECT_DEFAULT = 0x01U,  ///< Value of the 4 lower bits needed for correct operation
 };
 
 /**
@@ -207,7 +207,7 @@ typedef enum : uint8_t {
     kFIFO_DATA_OUT_Y_H = 0x7CU,         ///< RO - FIFO data output Y MSB
     kFIFO_DATA_OUT_Z_L = 0x7DU,         ///< RO - FIFO data output Z LSB
     kFIFO_DATA_OUT_Z_H = 0x7EU,         ///< RO - FIFO data output Z MSB
-    kMAX_REGISTER = 0x7FU               ///< Maximum Number of LSM6 registers
+    kMAX_REGISTER = 0x7FU,              ///< Maximum Number of LSM6 registers
 } LSM6register;
 
 /**
@@ -257,7 +257,7 @@ typedef enum : uint8_t {
     kEMB_FUNC_SRC = 0x64U,            ///< RW - Embedded function source register @attention bits but 0, 1, 6 must be 0
     kEMB_FUNC_INIT_A = 0x66U,         ///< RW - Embedded functions initialization register @attention 3-5 must be 0
     kEMB_FUNC_INIT_B = 0x67U,         ///< RW - Embedded functions initialization register @attention all but 0,3 = 0
-    kMAX_FUNCTION = 0x68U             ///< Maximum number of LSM6DSR Embedded function registers
+    kMAX_FUNCTION = 0x68U,            ///< Maximum number of LSM6DSR Embedded function registers
 } LSM6embeddedFunction;
 
 #endif

@@ -25,7 +25,7 @@ typedef enum : uint8_t {
     kErrorWarning,    ///< Warning
     kErrorError,      ///< Non-critical error
     kErrorCritical,   ///< Critical error
-    kMaxErrorLevel    ///< Maximum error level
+    kMaxErrorLevel,   ///< Maximum error level
 } ErrorLevel;
 
 /**

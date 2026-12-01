@@ -74,7 +74,7 @@
                 "args": [
                     "-quiet",
                     "-p", "${workspaceFolder}/build",
-                    "-extra-arg=--sysroot=/opt/arm-none-eabi/arm-none-eabi/",
+                    "-extra-arg=--sysroot=/usr/lib/arm-none-eabi/",
                     "-exclude-header-filter", { "value": ".*(Drivers|Middlewares|Core).*", "quoting": "strong" },
                     {
                         "value": "^(?!.*/(build|Drivers|Middlewares|Core)/).*/firmware/.*\\.(c|h|inc)$",

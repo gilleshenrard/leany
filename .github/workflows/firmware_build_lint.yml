@@ -209,6 +209,7 @@ jobs:
           -x "./Drivers/*"
           -x "./Middlewares/*"
           -x "./resources/*"
+          -x "./build/*"
           .
 
       - name: Run Doxygen

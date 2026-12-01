@@ -13,8 +13,10 @@
 #include <stdint.h>
 
 // WhoAmI register (0x0F) values
+// NOLINTBEGIN(readability-identifier-naming)
 #undef kLSM6_WHOAMI
 #define kLSM6_WHOAMI 0x6BU  ///< LSM6DSR Who Am I constant value
+// NOLINTEND(readability-identifier-naming)
 
 typedef enum : uint8_t {
     kS4S_TPH_L = 0x04U,        ///< RW - Sensor synchronization time frame register (LSB)

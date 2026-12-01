@@ -194,7 +194,7 @@ static bool stateBufferingParameter(char new_char, SerialCommand* command_receiv
         return stateBufferingCharacters(new_char, command_received);
     }
 
-    if (!isalnum(new_char) && (new_char != '.')) {
+    if (!isalnum((uint8_t)new_char) && (new_char != '.')) {
         logSerial(kErrorError, "Invalid parameter : %c", new_char);
         resetSCPIparser();
         return false;
