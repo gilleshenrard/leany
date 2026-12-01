@@ -213,14 +213,15 @@ jobs:
 
       - name: Run Doxygen
         id: doxygen
+        working-directory: .
         continue-on-error: true
-        run: doxygen Doxyfile
+        run: doxygen firmware/Doxyfile
 
       - name: Check enums and structs members documentation
         id: enum_struct_check
         continue-on-error: true
         run: |
-            python3 check_enum_struct_members_doc.py . --ignore Core,Drivers,Middlewares
+            python3 resources/check_enum_struct_members_doc.py . --ignore Core,Drivers,Middlewares
       
       - name: Check Clang-format
         id: clang-format
@@ -257,8 +258,8 @@ jobs:
         id : filenames
         continue-on-error: true
         run : |
-          chmod +x firmware/resources/check_filenames.sh
-          ./firmware/resources/check_filenames.sh
+          chmod +x resources/check_filenames.sh
+          ./resources/check_filenames.sh
 
       - name : Run unit tests
         id : unit-tests
