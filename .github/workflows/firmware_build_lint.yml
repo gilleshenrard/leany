@@ -212,6 +212,14 @@ jobs:
           -x "./build/*"
           .
 
+      # Run REUSE before Doxygen to avoid issues with generated files
+      - name: REUSE - Open source Copyright and Licensing
+        id: reuse
+        working-directory: .
+        continue-on-error: true
+        run: |
+          reuse --include-submodules lint
+
       - name: Run Doxygen
         id: doxygen
         working-directory: .
@@ -246,13 +254,6 @@ jobs:
             --exclude Drivers
             --exclude Middlewares
             --exclude Core
-
-      - name: REUSE - Open source Copyright and Licensing
-        id: reuse
-        working-directory: .
-        continue-on-error: true
-        run: |
-          reuse --include-submodules lint
 
       #File names and paths must contain only lowercase, numbers or underscores
       - name : Check for files naming convention
