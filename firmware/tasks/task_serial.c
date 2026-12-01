@@ -67,6 +67,16 @@ static TaskHandle_t inbound_task_handle = nullptr;              ///< handle of t
 static TaskHandle_t outbound_task_handle = nullptr;             ///< handle of the outbound FreeRTOS task
 static QueueHandle_t queue_outbound = nullptr;                  ///< handle of the outbound message queue
 static QueueHandle_t queue_commands = nullptr;                  ///< handle of the parsed commands queue
+static StackType_t inbound_task_stack[kStackSize_words];        ///< Inbound task stack buffer
+static StaticTask_t inbound_task_state;                         ///< Inbound task state
+static StackType_t outbound_task_stack[kStackSize_words];       ///< Outbound task stack buffer
+static StaticTask_t outbound_task_state;                        ///< Outbound task state
+static OutboundMessage outbound_buffer[kOutboundQueueSize];     ///< Outbound serial buffer
+static char inbound_buffer[kInboundQueueSize];                  ///< Inbound serial buffer
+static SerialCommand commands_buffer[kCommandsQueueSize];       ///< Serial commands buffer
+static StaticQueue_t outbound_state;                            ///< Outbound queue state
+static StaticQueue_t commands_state;                            ///< Commands queue state
+static StaticStreamBuffer_t inbound_state;                      ///< Inbound stream state
 static volatile StreamBufferHandle_t stream_inbound = nullptr;  ///< First stream of the dual-buffer reception
 static bool is_timed_out = false;                               ///< Variable used to test for timeouts
 static ErrorLevel log_level = kErrorError;                      ///< Current minimum error level logging will process
@@ -95,19 +105,6 @@ void uartInterruptTriggered() {
  * Create the FreeRTOS serial communication task
  */
 void createSerialtask() {
-    // NOLINTBEGIN (hicpp-use-nullptr)
-    static StackType_t inbound_task_stack[kStackSize_words];
-    static StaticTask_t inbound_task_state;
-    static StackType_t outbound_task_stack[kStackSize_words];
-    static StaticTask_t outbound_task_state;
-    static OutboundMessage outbound_buffer[kOutboundQueueSize];
-    static char inbound_buffer[kInboundQueueSize];
-    static SerialCommand commands_buffer[kCommandsQueueSize];
-    static StaticQueue_t outbound_state;
-    static StaticQueue_t commands_state;
-    static StaticStreamBuffer_t inbound_state;
-    // NOLINTEND
-
     //create the static task
     inbound_task_handle = xTaskCreateStatic(runInboundTask, "Inbound serial task", kStackSize_words, nullptr,
                                             kTaskLowPriority, inbound_task_stack, &inbound_task_state);

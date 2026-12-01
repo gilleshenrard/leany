@@ -64,6 +64,10 @@ static bool message_received[kNbEvents];             ///< Flag indicating whethe
 static Screen current_screen = kScreenMain;          ///< Current screen displayed and updated
 static SemaphoreHandle_t ui_mutex = nullptr;         ///< Mutex used to protect UI resources
 static SemaphoreHandle_t events_mutex = nullptr;     ///< Mutex used to protect events coming from the dispatcher
+static StackType_t task_stack[kStackSize_words];     ///< Buffer used as the task stack
+static StaticTask_t task_state;                      ///< Task state variables}
+static StaticSemaphore_t ui_mutex_state;             ///< UI mutex state variables
+static StaticSemaphore_t events_mutex_state;         ///< UI mutex state variables
 
 /********************************************************************************************************************************************/
 /********************************************************************************************************************************************/
@@ -74,13 +78,6 @@ static SemaphoreHandle_t events_mutex = nullptr;     ///< Mutex used to protect 
  * @return Success
  */
 ErrorCode createUItask() {
-    // NOLINTBEGIN (hicpp-use-nullptr)
-    static StackType_t task_stack[kStackSize_words] = {0};  ///< Buffer used as the task stack
-    static StaticTask_t task_state = {0};                   ///< Task state variables}
-    static StaticSemaphore_t ui_mutex_state = {0};          ///< UI mutex state variables
-    static StaticSemaphore_t events_mutex_state = {0};      ///< UI mutex state variables
-    // NOLINTEND
-
     //create a semaphore to protect UI resources
     ui_mutex = xSemaphoreCreateMutexStatic(&ui_mutex_state);
     configASSERT(ui_mutex);

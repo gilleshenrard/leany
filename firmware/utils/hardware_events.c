@@ -23,6 +23,7 @@ _Static_assert((kNbEvents < 31U), "Too many events declared");  // NOLINT (cppco
 static inline EventBits_t eventToBitmask(Event event);
 
 static EventGroupHandle_t hardware_events_group = nullptr;  ///< Hardware events group handle
+static StaticEventGroup_t group_state;                      ///< Hardware events group state
 static EventBits_t latest_events = 0;                       ///< Latest hardware events monitored
 
 /********************************************************************************************************************************************/
@@ -32,8 +33,6 @@ static EventBits_t latest_events = 0;                       ///< Latest hardware
  * Create the hardware events group
  */
 void createHardwareEventsGroup() {
-    static StaticEventGroup_t group_state;
-
     hardware_events_group = xEventGroupCreateStatic(&group_state);
     configASSERT(hardware_events_group);
 }

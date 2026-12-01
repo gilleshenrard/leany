@@ -77,6 +77,10 @@ static constexpr float kDegreesTenthsToRadians = 0.001745329F;  ///< One tenth o
 static volatile TaskHandle_t task_handle = nullptr;    ///< handle of the FreeRTOS task
 static SemaphoreHandle_t angles_mutex = nullptr;       ///< handle of the mutex used to protect angles measurements
 static SemaphoreHandle_t orientation_mutex = nullptr;  ///< handle of the mutex used to protect display orientation
+static StackType_t task_stack[kStackSize_words];       ///< Buffer used as the task stack
+static StaticTask_t task_state;                        ///< Task state variables
+static StaticSemaphore_t measure_mutex_state;          ///< Angles value mutex state variables
+static StaticSemaphore_t orientatino_mutex_state;      ///< orientation mutex state variables
 static Orientation current_orientation = kLandscape;   ///< Current screen orientation
 static FunctionCode imu_state = kStateStartup;         ///< Current IMU state
 static ErrorCode result;                               ///< Variable used to receive the functions' result codes
@@ -84,6 +88,7 @@ static volatile bool task_notifiable = false;  ///< Flag indicating whether the 
 static float angles_zeroing_rad[kNBaxis - 1] = {0, 0};  ///< Angles used to zero out the measurements
 static bool holding = false;                            ///< Flag indicating whether the measurements are held
 static bool zeroed = false;                             ///< Measurements zeroing status
+static float previous_angles[kNBaxis];                  ///< Previous angles measured
 static MahonyContext filter_context =                   ///< Current Mahony filter context
     {
         .base_ki = kIntegralGain,
@@ -121,13 +126,6 @@ void IMUinterruptTriggered(uint8_t interrupt_pin) {
  * Create the FreeRTOS static task taking care of the IMU sensor
  */
 void createIMUtask() {
-    // NOLINTBEGIN (hicpp-use-nullptr)
-    static StackType_t task_stack[kStackSize_words] = {0};   ///< Buffer used as the task stack
-    static StaticTask_t task_state = {0};                    ///< Task state variables
-    static StaticSemaphore_t measure_mutex_state = {0};      ///< Angles value mutex state variables
-    static StaticSemaphore_t orientatino_mutex_state = {0};  ///< orientation mutex state variables
-    // NOLINTEND
-
     //create the static task
     task_handle =
         xTaskCreateStatic(taskIMU, "IMU task", kStackSize_words, nullptr, kTaskPriority, task_stack, &task_state);
@@ -681,7 +679,6 @@ static ErrorCode stateMeasuring() {
     result = IMUgetSample(&sample);
     EXIT_ON_ERROR(result, kStateMeasuring, 2)
 
-    static float previous_angles[kNBaxis];
     float current_angles[kNBaxis];
     float deltas[kNBaxis];
 

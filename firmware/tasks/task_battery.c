@@ -117,7 +117,7 @@ static constexpr uint16_t kBatteryLevelsLookupTable[kNbBatteryLevelSteps] = {
 static volatile TaskHandle_t task_handle = nullptr;              ///< handle of the FreeRTOS task
 static volatile FunctionCode state = kStateStartup;              ///< Current state machine state
 static StackType_t task_stack[kStackSize_words] = {0};           ///< Buffer used as the task stack
-static StaticTask_t task_state = {0};                            ///< Task state variables
+static StaticTask_t task_state;                                  ///< Task state variables
 static SemaphoreHandle_t battery_mutex = nullptr;                ///< Mutex used to protect the battery status
 static ErrorCode result = {0};                                   ///< Buffer used to store the latest error code
 static I2C_TypeDef* i2c_handle = I2C1;                           ///< I²C handle to use with all transmissons
@@ -132,6 +132,8 @@ static uint8_t battery_average_nbsamples = 0;                    ///< Number of 
 static uint8_t battery_average_index = 0;                        ///< Index of the current buffer head
 static uint32_t battery_average_total = 0;                       ///< Total value used to calculate battery average
 static uint16_t battery_voltage_mv = 0;                          ///< Current battery voltage in [mV]
+static bool updating = false;                                    ///< Whether the battery level monitoring is updating
+static StaticSemaphore_t battery_mutex_state;                    ///< battery mutex state variables
 // NOLINTEND
 
 /****************************************************************************************************************/
@@ -143,10 +145,6 @@ static uint16_t battery_voltage_mv = 0;                          ///< Current ba
  * @return Success
  */
 ErrorCode createBatteryTask() {
-    // NOLINTBEGIN (hicpp-use-nullptr)
-    static StaticSemaphore_t battery_mutex_state = {0};  ///< battery mutex state variables
-    // NOLINTEND
-
     //create a semaphore to protect battery status
     battery_mutex = xSemaphoreCreateMutexStatic(&battery_mutex_state);
     configASSERT(battery_mutex);
@@ -355,12 +353,10 @@ static ErrorCode stateIdle() {
  * Request a battery read on ADC
  */
 static void updateBatteryVoltage() {
-    static uint8_t updating = 0;
-
     //check if it is time to update the battery percentage
     if (systickTimeout(last_battery_lvl_update_tick, kBatteryLvlUpdatePeriodMs)) {
         last_battery_lvl_update_tick = getCurrentTick();
-        updating = 1;
+        updating = true;
     }
 
     //if not supposed to be updating, exit
@@ -376,7 +372,7 @@ static void updateBatteryVoltage() {
 
     uint32_t adc_reference_mv = 0;
     if (!getADCreference_mV(&adc_reference_mv)) {
-        updating = 0;
+        updating = false;
         return;
     }
 
@@ -386,13 +382,13 @@ static void updateBatteryVoltage() {
 
     //transform battery voltage to percentage
     if (!getBatteryVoltageMv(&new_battery_voltage_mv)) {
-        updating = 0;
+        updating = false;
         return;
     }
 
     const uint8_t new_percentage = batteryVoltageToPercent(new_battery_voltage_mv);
     if (xSemaphoreTake(battery_mutex, pdMS_TO_TICKS(kMutexMS)) != pdTRUE) {
-        updating = 0;
+        updating = false;
         return;
     }
 
@@ -404,7 +400,7 @@ static void updateBatteryVoltage() {
         triggerHardwareEvent(kEventBatteryStatus);
     }
 
-    updating = 0;
+    updating = false;
 }
 
 /**

@@ -98,6 +98,10 @@ static SemaphoreHandle_t events_mutex = nullptr;    ///< Mutex used to protect e
 static ErrorCode last_error = {.dword = 0};         ///< Last error detected
 static TimerHandle_t monitoring_timer = nullptr;    ///< Timer which generates monitoring cycles events
 static constexpr uint16_t kStackSize_words = 600U;  ///< Amount of words in the task stack
+static StackType_t task_stack[kStackSize_words];    // Buffer used as the task stack
+static StaticTask_t task_state;                     // Task state variables
+static StaticSemaphore_t events_mutex_state;        ///< UI mutex state variables
+static StaticTimer_t timer_state;                   ///< Monitoring timer state
 
 /********************************************************************************************************************************************/
 /********************************************************************************************************************************************/
@@ -108,13 +112,6 @@ static constexpr uint16_t kStackSize_words = 600U;  ///< Amount of words in the 
  * @return Success
  */
 ErrorCode createMessageDispatchertask() {
-    // NOLINTBEGIN (hicpp-use-nullptr)
-    static StackType_t task_stack[kStackSize_words] = {0};  // Buffer used as the task stack
-    static StaticTask_t task_state = {0};                   // Task state variables
-    static StaticSemaphore_t events_mutex_state = {0};      ///< UI mutex state variables
-    static StaticTimer_t timer_state;
-    // NOLINTEND
-
     //create a semaphore to protect events
     events_mutex = xSemaphoreCreateMutexStatic(&events_mutex_state);
     configASSERT(events_mutex);
@@ -683,11 +680,11 @@ static bool setMonitoringPeriod(uint16_t period_ms) {
         period_ms = kMinMonitoringPeriodMs;
     }
 
-    BaseType_t timer_state = xTimerIsTimerActive(monitoring_timer);
+    const BaseType_t timer_active = xTimerIsTimerActive(monitoring_timer);
 
     BaseType_t result = xTimerChangePeriod(monitoring_timer, pdMS_TO_TICKS(period_ms), kMaxTimerChangeTimeMs);
 
-    if (timer_state == pdFALSE) {
+    if (timer_active == pdFALSE) {
         (void)xTimerStop(monitoring_timer, pdMS_TO_TICKS(kMaxTimerChangeTimeMs));
     }
     return (result == pdPASS);

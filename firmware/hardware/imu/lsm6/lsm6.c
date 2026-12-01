@@ -151,6 +151,7 @@ static constexpr float kAccelTemperatureBias = 0.0001F;
 //state variables
 static ErrorCode result;                                                  ///< Variables used to store error codes
 static Temperature temperature = {.current_celsius = kBASE_TEMPERATURE};  ///< Current temperature and biases
+static int16_t previoustemp_lsb = 0;                                      ///< Previous temperature read LSB word
 static SPI spi_descriptor =                                               ///< Descriptor of the SPI port used
     {
         .handle = SPI1,
@@ -456,8 +457,6 @@ uint8_t getNbSamplesToIgnore() { return 2U; }
  * @param lsb_value Latest temperature raw 16-bit value read
  */
 static void updateTemperature(int16_t lsb_value) {
-    static int16_t previoustemp_lsb = 0;
-
     //if temperature did not change, do nothing
     if (lsb_value == previoustemp_lsb) {
         return;
